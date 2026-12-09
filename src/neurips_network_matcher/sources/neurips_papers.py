@@ -64,7 +64,7 @@ def sync_papers_dataset(
                 timeout=req_timeout,
                 proxy=proxy,
                 follow_redirects=True,
-                headers={"User-Agent": "neurips-network-matcher/0.1"},
+                headers={"User-Agent": "CoAttend/0.1 (+https://github.com/GouQi12138/CoAttend)"},
             ) as client:
                 with client.stream("GET", url) as resp:
                     resp.raise_for_status()

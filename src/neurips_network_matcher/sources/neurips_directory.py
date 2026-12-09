@@ -419,7 +419,7 @@ def fetch_token_bundle_via_web_login(
             timeout=30.0,
             proxy=proxy,
             follow_redirects=True,
-            headers={"User-Agent": "Mozilla/5.0 (neurips-network-matcher/0.1)"},
+            headers={"User-Agent": "Mozilla/5.0 (CoAttend/0.1)"},
         )
 
     try:
@@ -483,7 +483,7 @@ def fetch_token_bundle_via_session_cookie(
             timeout=30.0,
             proxy=proxy,
             follow_redirects=True,
-            headers={"User-Agent": "Mozilla/5.0 (neurips-network-matcher/0.1)"},
+            headers={"User-Agent": "Mozilla/5.0 (CoAttend/0.1)"},
         )
 
     try:
