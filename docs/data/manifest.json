@@ -1,0 +1,19 @@
+{
+  "default_year": 2026,
+  "datasets": [
+    {
+      "year": 2026,
+      "label": "NeurIPS 2026",
+      "file": "data/neurips-2026.min.json",
+      "paper_count": 9275,
+      "author_count": 37196,
+      "locations": {
+        "Sydney": 6076,
+        "Atlanta": 1803,
+        "Paris": 1298,
+        "Virtual": 98
+      },
+      "generated_at": "2026-12-09T15:11:02Z"
+    }
+  ]
+}

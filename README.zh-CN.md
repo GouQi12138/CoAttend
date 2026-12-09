@@ -25,6 +25,14 @@
 
 ---
 
+## 免安装在线服务 & 桌面单文件版
+
+- **🌐 纯网页版匹配器（免安装、100% 浏览器本地计算）**：打开 **[gouqi12138.github.io/CoAttend/?lang=zh](https://gouqi12138.github.io/CoAttend/?lang=zh)**，拖入 `Connections.csv`（或直接粘贴名单），浏览器内直接加载定时更新的 **1.18 MB NeurIPS 2026 轻量索引**求交集、零上传；也可同时拖入自己的 `bundle.json` 直接跨域查官方 App 约 1.97 万名可见参会者。
+- **🔖 浏览器一键导出领英好友**：在主页拖入开源书签（或审计后复制 [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) 到领英好友页 Console）即可在浏览器内自动翻页导出 `Connections.csv`，无需装 Python。
+- **⬇ 跨平台单文件可执行程序**：在 **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)** 直接下载由 GitHub Actions 自动编译的 **Windows (`.exe`) / macOS (`arm64`) / Linux (`x64`)** 单文件版（附 `SHA256SUMS.txt`）。
+
+---
+
 ## 快速上手
 
 ```bash
