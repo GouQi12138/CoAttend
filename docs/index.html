@@ -259,8 +259,8 @@
       20,000 attendees at NeurIPS. Intersect your LinkedIn connections & contact list with the official NeurIPS App Directory and Accepted Paper Authors in 10 seconds — down to conference site (Sydney / Atlanta / Paris) and exact poster number.
     </p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#demo" data-i18n="cta_demo">🚀 Launch In-Browser Matcher (Zero Install)</a>
-      <a class="btn" href="#linkedin-export" data-i18n="cta_bookmarklet">🔖 1-Click LinkedIn Exporter</a>
+      <a class="btn" href="#linkedin-export" data-i18n="cta_bookmarklet">🔖 1. 1-Click LinkedIn Exporter</a>
+      <a class="btn btn-primary" href="#demo" data-i18n="cta_demo">🚀 2. In-Browser Matcher (Zero Install)</a>
       <a class="btn" href="https://github.com/GouQi12138/CoAttend/releases/latest" target="_blank" rel="noopener" data-i18n="cta_releases">⬇ Desktop Binaries</a>
       <a class="btn" href="#quickstart" data-i18n="cta_start">⚡ CLI Quick Start</a>
     </div>
@@ -290,10 +290,28 @@
     </div>
   </section>
 
+  <section id="linkedin-export">
+    <h2 class="section-title" data-i18n="li_title">Step 1 · Zero-CLI LinkedIn Export (Browser Bookmarklet / Console Helper)</h2>
+    <p class="section-sub" data-i18n="li_sub">
+      Don't want to wait 48 hours for LinkedIn's official archive or install Python? Run this 100% local, open-source script inside your own logged-in LinkedIn Connections tab to export <code>Connections.csv</code>, then drop or paste it into the matcher below.
+    </p>
+    <div class="bookmarklet-box">
+      <div class="dropzone-sub" data-i18n="li_steps">
+        Works on macOS (Safari, Chrome, Edge, Arc, Brave, Firefox), Windows &amp; Linux. 1. Copy Console Script (recommended on macOS Safari) or drag the bookmarklet. · 2. Open LinkedIn Connections and open Console (Mac Chrome/Edge/Arc: ⌘⌥J · Mac Safari: ⌘⌥C · Win/Linux: Ctrl+Shift+J). · 3. Paste &amp; Enter — then drop the exported Connections.csv into Step 2 below.
+      </div>
+      <div class="bookmarklet-actions">
+        <a class="btn btn-bookmarklet" id="bookmarkletLink" href="#linkedin-export" title="Drag to your bookmarks bar" data-i18n="li_drag">🤝 CoAttend: Export LinkedIn CSV</a>
+        <button class="btn" id="copyHelperBtn" type="button" data-i18n="li_copy">📋 Copy Console Script</button>
+        <a class="btn" href="https://www.linkedin.com/mynetwork/invite-connect/connections/" target="_blank" rel="noopener" data-i18n="li_open">Open LinkedIn Connections ↗</a>
+        <a class="btn" href="https://github.com/GouQi12138/CoAttend/blob/main/docs/linkedin-helper.js" target="_blank" rel="noopener" data-i18n="li_audit">🔍 Audit Full Source</a>
+      </div>
+    </div>
+  </section>
+
   <section id="demo">
-    <h2 class="section-title" data-i18n="demo_title">Zero-Install In-Browser Matcher (100% Local)</h2>
+    <h2 class="section-title" data-i18n="demo_title">Step 2 · Zero-Install In-Browser Matcher (100% Local)</h2>
     <p class="section-sub" data-i18n="demo_sub">
-      Drop your LinkedIn <code>Connections.csv</code> (or paste names below) to intersect against all 9,275 NeurIPS 2026 papers &amp; 37,196 authors right inside your browser — zero uploads. Optionally drop <code>bundle.json</code> to also query the ~19,700 visible NeurIPS App attendees directly via Algolia CORS.
+      Drop your LinkedIn <code>Connections.csv</code> from Step 1 (or paste names below) to intersect against all 9,275 NeurIPS 2026 papers &amp; 37,196 authors right inside your browser — zero uploads. Optionally drop <code>bundle.json</code> to also query the ~19,700 visible NeurIPS App attendees directly via Algolia CORS.
     </p>
 
     <div class="demo-box">
@@ -419,24 +437,6 @@
     </div>
   </section>
 
-  <section id="linkedin-export">
-    <h2 class="section-title" data-i18n="li_title">Zero-CLI LinkedIn Export (Browser Bookmarklet)</h2>
-    <p class="section-sub" data-i18n="li_sub">
-      Don't want to wait 48 hours for LinkedIn's official archive or install Python? Run this 100% local, open-source script inside your own logged-in LinkedIn Connections tab to download <code>Connections.csv</code>, then drop it into the matcher above.
-    </p>
-    <div class="bookmarklet-box">
-      <div class="dropzone-sub" data-i18n="li_steps">
-        1. Drag the blue button below to your browser bookmarks bar (or click Copy Console Script). · 2. Open linkedin.com/mynetwork/invite-connect/connections/ · 3. Click the bookmark (or paste into DevTools Console) — it scrolls &amp; clicks "Load more" at human pace and downloads Connections.csv directly to your computer.
-      </div>
-      <div class="bookmarklet-actions">
-        <a class="btn btn-bookmarklet" id="bookmarkletLink" href="#linkedin-export" title="Drag to your bookmarks bar" data-i18n="li_drag">🤝 CoAttend: Export LinkedIn CSV</a>
-        <button class="btn" id="copyHelperBtn" type="button" data-i18n="li_copy">📋 Copy Console Script</button>
-        <a class="btn" href="https://www.linkedin.com/mynetwork/invite-connect/connections/" target="_blank" rel="noopener" data-i18n="li_open">Open LinkedIn Connections ↗</a>
-        <a class="btn" href="https://github.com/GouQi12138/CoAttend/blob/main/docs/linkedin-helper.js" target="_blank" rel="noopener" data-i18n="li_audit">🔍 Audit Full Source</a>
-      </div>
-    </div>
-  </section>
-
   <section id="quickstart">
     <h2 class="section-title" data-i18n="qs_title">Desktop Binaries &amp; CLI Quick Start</h2>
     <p class="section-sub" data-i18n="qs_sub">Need automated browser scraping (fetch-linkedin) or NeurIPS web sign-in (login-web)? Download a standalone executable or install via Python 3.10+.</p>
@@ -504,8 +504,8 @@ const i18n = {
     hero_title_2: "Find Who in Your Network Is at NeurIPS",
     hero_quote: "“See who from your LinkedIn is in town for NeurIPS (Sydney / Atlanta / Paris) right now — stop finding out your friends were there from their airport tweets.”",
     hero_sub: "20,000 attendees at NeurIPS. Intersect your LinkedIn connections & contact list with the official NeurIPS App Directory and Accepted Paper Authors in 10 seconds — down to conference site (Sydney / Atlanta / Paris) and exact poster number.",
-    cta_demo: "🚀 Launch In-Browser Matcher (Zero Install)",
-    cta_bookmarklet: "🔖 1-Click LinkedIn Exporter",
+    cta_demo: "🚀 2. In-Browser Matcher (Zero Install)",
+    cta_bookmarklet: "🔖 1. 1-Click LinkedIn Exporter",
     cta_releases: "⬇ Desktop Binaries",
     cta_start: "⚡ CLI Quick Start",
     card1_title: "Your Conference Serendipity Hack",
@@ -514,8 +514,8 @@ const i18n = {
     card2_desc: "Stop finding out your friends were at NeurIPS from their airport tweets. Generate your conference coffee & dinner hit-list in one command.",
     card3_title: "Your Personal Radar for 20,000-Person Conferences",
     card3_desc: "Zero cloud uploads, 100% local. Disambiguates 1,721+ colliding author names via NeurIPS author_id and lab/university alias normalization (MIT, MSR, FAIR, DeepMind).",
-    demo_title: "Zero-Install In-Browser Matcher (100% Local)",
-    demo_sub: "Drop your LinkedIn Connections.csv (or paste names below) to intersect against all 9,275 NeurIPS 2026 papers & 37,196 authors right inside your browser — zero uploads. Optionally drop bundle.json to also query the ~19,700 visible NeurIPS App attendees directly via Algolia CORS.",
+    demo_title: "Step 2 · Zero-Install In-Browser Matcher (100% Local)",
+    demo_sub: "Drop your LinkedIn Connections.csv from Step 1 (or paste names below) to intersect against all 9,275 NeurIPS 2026 papers & 37,196 authors right inside your browser — zero uploads. Optionally drop bundle.json to also query the ~19,700 visible NeurIPS App attendees directly via Algolia CORS.",
     dz_contacts_title: "📄 1. Drop Contacts File (Required)",
     dz_contacts_sub: "LinkedIn Connections.csv, Google Contacts CSV, JSON, or TXT",
     dz_bundle_title: "🔑 2. Drop NeurIPS bundle.json (Optional)",
@@ -548,9 +548,9 @@ const i18n = {
     th_site: "Site",
     th_papers: "Papers / Session / Booth",
     note_dir: "Registered in Official NeurIPS App Directory (name + affiliation confirmed)",
-    li_title: "Zero-CLI LinkedIn Export (Browser Bookmarklet)",
-    li_sub: "Don't want to wait 48 hours for LinkedIn's official archive or install Python? Run this 100% local, open-source script inside your own logged-in LinkedIn Connections tab to download Connections.csv, then drop it into the matcher above.",
-    li_steps: "Works on macOS (Safari, Chrome, Edge, Arc, Brave, Firefox), Windows & Linux. 1. Copy Console Script (recommended on macOS Safari) or drag the bookmarklet. · 2. Open LinkedIn Connections and open Console (Mac Chrome/Edge/Arc: ⌘⌥J · Mac Safari: ⌘⌥C · Win/Linux: Ctrl+Shift+J). · 3. Paste & Enter — on Safari, click the green 'Download CSV' button in the corner when done.",
+    li_title: "Step 1 · Zero-CLI LinkedIn Export (Browser Bookmarklet / Console Helper)",
+    li_sub: "Don't want to wait 48 hours for LinkedIn's official archive or install Python? Run this 100% local, open-source script inside your own logged-in LinkedIn Connections tab to export Connections.csv, then drop or paste it into Step 2 below.",
+    li_steps: "Works on macOS (Safari, Chrome, Edge, Arc, Brave, Firefox), Windows & Linux. 1. Copy Console Script (recommended on macOS Safari) or drag the bookmarklet. · 2. Open LinkedIn Connections and open Console (Mac Chrome/Edge/Arc: ⌘⌥J · Mac Safari: ⌘⌥C · Win/Linux: Ctrl+Shift+J). · 3. Paste & Enter — once exported, drop Connections.csv (or paste copied CSV) into Step 2 below.",
     li_drag: "🤝 CoAttend: Export LinkedIn CSV",
     li_copy: "📋 Copy Console Script",
     li_open: "Open LinkedIn Connections ↗",
@@ -574,8 +574,8 @@ const i18n = {
     hero_title_2: "看看你领英里今天谁也在悉尼/亚特兰大/巴黎会场",
     hero_quote: "“别等散会才看朋友圈 —— 一行命令生成你的 NeurIPS 熟人约饭/约咖啡清单。”",
     hero_sub: "2 万人顶会的私人人脉侦察兵，纯本地零上传。10 秒揪出你在会场的所有领英熟人与他们在哪张 Poster（Sydney / Atlanta / Paris / Virtual），同时覆盖「官方 App 参会名录 + 接收论文作者库」。",
-    cta_demo: "🚀 打开网页直接匹配（免安装）",
-    cta_bookmarklet: "🔖 浏览器一键导领英",
+    cta_demo: "🚀 2. 打开网页直接匹配（免安装）",
+    cta_bookmarklet: "🔖 1. 浏览器一键导领英",
     cta_releases: "⬇ 桌面单文件版下载",
     cta_start: "⚡ 命令行快速上手",
     card1_title: "「顶会偶遇外挂」",
@@ -584,8 +584,8 @@ const i18n = {
     card2_desc: "一行命令生成你的 NeurIPS 熟人约饭/约咖啡清单，不再等朋友发返程推文或朋友圈才发现擦肩而过。",
     card3_title: "「2 万人顶会的私人人脉侦察兵，纯本地零上传」",
     card3_desc: "按 author_id 独立建索引 + 高校/实验室别名对齐，精准化解 1,721+ 个重名学者碰撞；所有数据与凭证 100% 留在本机。",
-    demo_title: "免安装纯网页版匹配器（100% 浏览器本地计算）",
-    demo_sub: "把你的领英 Connections.csv 拖进下方（或直接粘贴名单），无需装 Python，直接在浏览器本地与 NeurIPS 2026 全部 9,275 篇论文 / 37,196 位作者求交集、零上传。如同时拖入 bundle.json，还会直接跨域查官方 App 约 1.97 万名可见参会者。",
+    demo_title: "第 2 步 · 免安装纯网页版匹配器（100% 浏览器本地计算）",
+    demo_sub: "把第 1 步导出的领英 Connections.csv 拖进下方（或直接粘贴名单），无需装 Python，直接在浏览器本地与 NeurIPS 2026 全部 9,275 篇论文 / 37,196 位作者求交集、零上传。如同时拖入 bundle.json，还会直接跨域查官方 App 约 1.97 万名可见参会者。",
     dz_contacts_title: "📄 1. 拖入联系人文件（必填）",
     dz_contacts_sub: "支持领英 Connections.csv、Google 通讯录 CSV、JSON 或 TXT",
     dz_bundle_title: "🔑 2. 拖入 NeurIPS bundle.json（可选）",
@@ -618,9 +618,9 @@ const i18n = {
     th_site: "会场",
     th_papers: "论文 / 场次 / 展位号",
     note_dir: "已注册官方 NeurIPS App 参会名录（姓名 + 机构双重吻合）",
-    li_title: "免命令行导出领英好友（浏览器书签 / 控制台助手）",
-    li_sub: "不想等 48 小时领英官方导出包，也不想装 Python？在你已登录的领英「人脉」页运行这段 100% 本地开源脚本，自动导出 Connections.csv 后直接拖进上方匹配器。",
-    li_steps: "全平台适配 macOS（Safari / Chrome / Edge / Arc / Brave / Firefox）、Windows 与 Linux：1. 点击「复制控制台脚本」（Mac Safari 推荐此方式）或拖入书签栏；2. 打开领英好友页并打开控制台（Mac Chrome/Edge/Arc 按 ⌘⌥J · Mac Safari 按 ⌘⌥C · Win/Linux 按 Ctrl+Shift+J）；3. 粘贴回车即可自动翻页，完成后 Safari 点击右下角绿色「下载 Connections.csv」按钮保存。",
+    li_title: "第 1 步 · 免命令行导出领英好友（浏览器书签 / 控制台助手）",
+    li_sub: "不想等 48 小时领英官方导出包，也不想装 Python？在你已登录的领英「人脉」页运行这段 100% 本地开源脚本，自动导出 Connections.csv（或一键复制 CSV）后直接拖入或粘贴进下方第 2 步匹配器。",
+    li_steps: "全平台适配 macOS（Safari / Chrome / Edge / Arc / Brave / Firefox）、Windows 与 Linux：1. 点击「复制控制台脚本」（Mac Safari 推荐此方式）或拖入书签栏；2. 打开领英好友页并打开控制台（Mac Chrome/Edge/Arc 按 ⌘⌥J · Mac Safari 按 ⌘⌥C · Win/Linux 按 Ctrl+Shift+J）；3. 粘贴回车即可自动翻页导出 Connections.csv（Safari 可点右下角绿色「下载」或「复制 CSV」按钮），随后直接放入下方匹配器。",
     li_drag: "🤝 CoAttend：导出领英 CSV",
     li_copy: "📋 复制控制台脚本",
     li_open: "打开领英好友页 ↗",

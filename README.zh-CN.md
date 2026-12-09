@@ -27,9 +27,9 @@
 
 ## 免安装在线服务 & 桌面单文件版
 
-- **🌐 纯网页版匹配器（免安装、100% 浏览器本地计算）**：打开 **[gouqi12138.github.io/CoAttend/?lang=zh](https://gouqi12138.github.io/CoAttend/?lang=zh)**，拖入 `Connections.csv`（或直接粘贴名单），浏览器内直接加载定时更新的 **1.18 MB NeurIPS 2026 轻量索引**求交集、零上传；也可同时拖入自己的 `bundle.json` 直接跨域查官方 App 约 1.97 万名可见参会者。
-- **🔖 浏览器一键导出领英好友（全平台适配 macOS / Windows / Linux）**：兼容 **Safari、Chrome、Edge、Arc、Brave、Firefox** —— 在领英好友页打开控制台（Mac Chrome/Edge/Arc 按 `⌘⌥J`、Mac Safari 按 `⌘⌥C`、Win/Linux 按 `Ctrl+Shift+J`）粘贴 [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) 或拖入主页书签即可导出，内建 Safari 专用的手动点击 `⬇ 下载 Connections.csv` 兜底按钮。
-- **⬇ 跨平台单文件可执行程序**：在 **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)** 直接下载由 GitHub Actions 自动编译的 **Windows (`.exe`) / macOS (`arm64`) / Linux (`x64`)** 单文件版（附 `SHA256SUMS.txt`；macOS 首次运行请先执行 `chmod +x coattend-macos-arm64 && xattr -d com.apple.quarantine coattend-macos-arm64`）。
+1. **🔖 第 1 步 · 浏览器一键导出领英好友（全平台适配 macOS / Windows / Linux）**：兼容 **Safari、Chrome、Edge、Arc、Brave、Firefox** —— 在领英好友页打开控制台（Mac Chrome/Edge/Arc 按 `⌘⌥J`、Mac Safari 按 `⌘⌥C`、Win/Linux 按 `Ctrl+Shift+J`）粘贴 [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) 或从主页拖入书签即可自动翻页导出 `Connections.csv`（内建 Safari 专用的手动点击 `⬇ 下载 Connections.csv` 与 `📋 复制 CSV` 按钮）。
+2. **🌐 第 2 步 · 纯网页版匹配器（免安装、100% 浏览器本地计算）**：打开 **[gouqi12138.github.io/CoAttend/?lang=zh](https://gouqi12138.github.io/CoAttend/?lang=zh)**，把导出的 `Connections.csv` 拖入（或直接粘贴名单），浏览器内直接加载定时更新的 **1.18 MB NeurIPS 2026 轻量索引**求交集、零上传；也可同时拖入自己的 `bundle.json` 直接跨域查官方 App 约 1.97 万名可见参会者。
+3. **⬇ 进阶 · 跨平台单文件可执行程序**：在 **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)** 直接下载由 GitHub Actions 自动编译的 **Windows (`.exe`) / macOS (`arm64`) / Linux (`x64`)** 单文件版（附 `SHA256SUMS.txt`；macOS 首次运行请先执行 `chmod +x coattend-macos-arm64 && xattr -d com.apple.quarantine coattend-macos-arm64`）。
 
 ---
 

@@ -27,9 +27,9 @@
 
 ## Zero-Install Web App & Prebuilt Binaries
 
-- **🌐 In-Browser Web Matcher (Zero Install, 100% Local)**: Open **[gouqi12138.github.io/CoAttend](https://gouqi12138.github.io/CoAttend/)**, drop your `Connections.csv` (or paste names), and intersect against the auto-refreshed **1.18 MB NeurIPS 2026 index** right inside your browser — zero uploads. Optionally drop `bundle.json` to query the ~19.7k visible NeurIPS App attendees directly via Algolia CORS.
-- **🔖 1-Click LinkedIn Browser Exporter (macOS / Windows / Linux)**: Works in **Safari, Chrome, Edge, Arc, Brave, and Firefox** — copy [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) into DevTools Console (`⌘⌥J` on Mac Chrome/Edge/Arc, `⌘⌥C` on Mac Safari, `Ctrl+Shift+J` on Win/Linux) or drag the bookmarklet from the homepage. Includes a Safari-safe direct-click `⬇ Download CSV` button in the corner HUD.
-- **⬇ Standalone Desktop Executables**: Download prebuilt single-file binaries for **Windows (`.exe`), macOS (`arm64`), and Linux (`x64`)** from **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)** *(on macOS, run `chmod +x coattend-macos-arm64 && xattr -d com.apple.quarantine coattend-macos-arm64` once before first run)*.
+1. **🔖 Step 1 · 1-Click LinkedIn Browser Exporter (macOS / Windows / Linux)**: Works in **Safari, Chrome, Edge, Arc, Brave, and Firefox** — copy [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) into DevTools Console (`⌘⌥J` on Mac Chrome/Edge/Arc, `⌘⌥C` on Mac Safari, `Ctrl+Shift+J` on Win/Linux) or drag the bookmarklet from the homepage to export `Connections.csv` (includes Safari-safe `⬇ Download CSV` and `📋 Copy CSV` buttons in the corner HUD).
+2. **🌐 Step 2 · In-Browser Web Matcher (Zero Install, 100% Local)**: Open **[gouqi12138.github.io/CoAttend](https://gouqi12138.github.io/CoAttend/)**, drop your `Connections.csv` (or paste names), and intersect against the auto-refreshed **1.18 MB NeurIPS 2026 index** right inside your browser — zero uploads. Optionally drop `bundle.json` to query the ~19.7k visible NeurIPS App attendees directly via Algolia CORS.
+3. **⬇ Optional · Standalone Desktop Executables**: Download prebuilt single-file binaries for **Windows (`.exe`), macOS (`arm64`), and Linux (`x64`)** from **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)** *(on macOS, run `chmod +x coattend-macos-arm64 && xattr -d com.apple.quarantine coattend-macos-arm64` once before first run)*.
 
 ---
 
