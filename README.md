@@ -6,6 +6,7 @@
 
 [**English**](./README.md) · [**简体中文**](./README.zh-CN.md) · [**🌐 Interactive Homepage**](https://gouqi12138.github.io/CoAttend/)
 
+[![CI](https://github.com/GouQi12138/CoAttend/actions/workflows/ci.yml/badge.svg)](https://github.com/GouQi12138/CoAttend/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-86efac.svg)](./pyproject.toml)
 [![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25%20Local-fde047.svg)](#privacy--responsible-use)
@@ -15,22 +16,21 @@
 
 </div>
 
----
-
-## Why CoAttend?
-
-- ☕ **20,000 Attendees → Your 30 Coffee Chats**: Intersect your contact network (LinkedIn, Google Contacts, CSV, JSON, or plain list) against NeurIPS in **10 seconds**.
-- 🎯 **Engineered Serendipity**: Know who you'll bump into — down to conference site (**Sydney**, **Atlanta**, **Paris**, **Virtual**) and exact **Poster number** — before you step into the venue.
+- 🎯 **Your Conference Serendipity Hack**: 20,000 people at NeurIPS — spot every LinkedIn connection in the venue and which poster they're standing at (**Sydney / Atlanta / Paris / Virtual**) in **10 seconds**.
+- ☕ **Don't Wait Until the Post-Conf Recap**: Generate your personal NeurIPS coffee & dinner hit-list from LinkedIn, Google Contacts, CSV, JSON, or TXT in one command.
+- 🕵️ **Your Personal Radar for 20,000-Person AI Conferences — Zero Cloud Uploads, 100% Local**: Everything runs locally on your machine; your contacts and credentials are never uploaded to third-party servers.
 - 🔍 **Dual-Source Coverage**:
   1. **NeurIPS Official App Attendee Directory (Algolia `attendees-prod`)** — registered attendees who opted in to visibility in the official NeurIPS mobile app (uses your own attendee sign-in token bundle).
   2. **NeurIPS Public Accepted Papers Dataset (`neurips-<year>-orals-posters.json`)** — works **out of the box with zero login**, covering all accepted paper authors with multi-site session labels and poster locations.
-- 🔒 **100% Local & Private**: Everything runs on your machine; your contacts and credentials are never uploaded to third-party servers.
 
 ---
 
 ## Quick Start
 
 ```bash
+git clone https://github.com/GouQi12138/CoAttend.git
+cd CoAttend
+
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
@@ -135,7 +135,7 @@ Academic conferences have heavy name collisions (in NeurIPS 2026 alone, 1,721 di
 - **Your own account & contacts only**: Use only your own NeurIPS token bundle and contact exports.
 - **Visible attendees only**: The Algolia search key is restricted server-side to `visible:true`; opted-out attendees are never accessible.
 - **No bulk scraping**: The tool queries Algolia strictly per contact in your list with rate limiting (`--min-interval`, default `0.2s`) and local query caching (`.cache/algolia-attendees-<year>.json`).
-- **Keep secrets out of Git**: `.env`, `bundle.json`, `Connections.csv`, `.cache/`, and output reports are all in `.gitignore`. Delete cached attendee data after the conference.
+- **Keep secrets out of Git**: `.env`, `bundle.json`, `Connections*.csv`, `.cache/`, and output reports are all in `.gitignore`. Delete cached attendee data after the conference.
 
 ## License
 

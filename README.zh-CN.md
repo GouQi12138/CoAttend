@@ -6,31 +6,31 @@
 
 [**English**](./README.md) · [**简体中文**](./README.zh-CN.md) · [**🌐 在线多语言主页**](https://gouqi12138.github.io/CoAttend/?lang=zh)
 
+[![CI](https://github.com/GouQi12138/CoAttend/actions/workflows/ci.yml/badge.svg)](https://github.com/GouQi12138/CoAttend/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](./LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-86efac.svg)](./pyproject.toml)
 [![Privacy: 100% Local](https://img.shields.io/badge/隐私安全-100%25%20纯本地运行-fde047.svg)](#隐私与合规说明)
 [![NeurIPS 2026 Ready](https://img.shields.io/badge/NeurIPS-2026%20已实测-a78bfa.svg)](#快速上手)
 
-> *“别等朋友发返程推文或朋友圈，才发现你们在同一会场擦肩而过。”*
+> *“2 万人顶会的私人人脉侦察兵，纯本地零上传。”*
 
 </div>
 
----
-
-## 为什么做 CoAttend？
-
-- ☕ **2 万人逛会场 → 10 秒筛出值得约咖啡的 30 位熟人**：将你的领英好友、Google 通讯录或任意 CSV/JSON/TXT 联系人列表与 NeurIPS 参会者一键求交集。
-- 🎯 **把“偶遇”变成确定性（Engineered Serendipity）**：进会场前直接锁定老朋友、合作者与前同事所在的分会场（**Sydney / Atlanta / Paris / Virtual**）及具体 **Poster 展位号**。
-- 🔍 **双源交叉核验**：
-  1. **NeurIPS 官方 App 参会名录（Algolia `attendees-prod`）** —— 覆盖所有在官方 App 开启可见性的注册参会者（仅覆盖非作者参会嘉宾、投资人、工程师与学者）。
+- 🎯 **「顶会偶遇外挂」**：2 万人逛 NeurIPS，10 秒揪出你在会场的所有领英熟人与他们在哪张 Poster（**Sydney / Atlanta / Paris / Virtual**）。
+- ☕ **「别等散会才看朋友圈」**：一行命令生成你的 NeurIPS 熟人约饭/约咖啡清单，支持领英好友、Google 通讯录或任意 CSV/JSON/TXT。
+- 🕵️ **「2 万人顶会的私人人脉侦察兵，纯本地零上传」**：所有人脉数据、缓存与登录凭证均留在本地机器，绝不上传第三方服务器。
+- 🔍 **「官方名录 + 论文作者」双源覆盖**：
+  1. **NeurIPS 官方 App 参会名录（Algolia `attendees-prod`）** —— 覆盖所有在官方 App 开启可见性的注册参会者（涵盖非作者参会嘉宾、投资人、工程师与学者）。
   2. **NeurIPS 公开接收论文库（`neurips-<year>-orals-posters.json`）** —— **免登录开箱即用**，覆盖全部 Oral / Spotlight / Poster 作者、机构与展位信息。
-- 🔒 **100% 纯本地运行，零云端上传**：所有人脉数据、缓存与登录凭证均留在本地机器，绝不上传第三方服务器。
 
 ---
 
 ## 快速上手
 
 ```bash
+git clone https://github.com/GouQi12138/CoAttend.git
+cd CoAttend
+
 python -m venv .venv
 # Windows PowerShell:
 .\.venv\Scripts\Activate.ps1
