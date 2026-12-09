@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoAttend — Screen Display Poster (http://gouqi12138.github.io/CoAttend/)</title>
+<style>
+  :root {
+    --bg-0: #060911;
+    --bg-1: #0f172a;
+    --card: rgba(22, 32, 51, 0.78);
+    --border: rgba(56, 189, 248, 0.28);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #a78bfa;
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.18) 0%, transparent 45%),
+      radial-gradient(circle at 82% 50%, rgba(167, 139, 250, 0.22) 0%, transparent 52%),
+      linear-gradient(135deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+  }
+  .poster {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100vw;
+    height: 100vh;
+    align-items: stretch;
+  }
+
+  /* Left Half: Pitch & Hooks */
+  .left-pane {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: clamp(28px, 4.2vw, 68px) clamp(24px, 3.6vw, 56px) clamp(28px, 4.2vw, 68px) clamp(32px, 4.8vw, 80px);
+  }
+  .top-badges {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: clamp(12px, 1.05vw, 17px);
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+  }
+  .pill-purple {
+    background: rgba(167, 139, 250, 0.14);
+    color: #c4b5fd;
+    border-color: rgba(167, 139, 250, 0.38);
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .brand-name {
+    font-size: clamp(44px, 5vw, 84px);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+  }
+  .brand-sub {
+    font-size: clamp(16px, 1.5vw, 26px);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .hero-headline {
+    font-size: clamp(24px, 2.55vw, 44px);
+    font-weight: 800;
+    line-height: 1.22;
+    margin-top: 10px;
+    background: linear-gradient(90deg, #38bdf8, #c4b5fd, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-en {
+    font-size: clamp(13px, 1.15vw, 20px);
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  .hooks {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.4vh, 20px);
+    margin: clamp(14px, 2vh, 28px) 0;
+  }
+  .hook-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--accent);
+    border-radius: 16px;
+    padding: clamp(14px, 1.6vh, 22px) clamp(16px, 1.8vw, 26px);
+  }
+  .hook-card:nth-child(2) { border-left-color: #a78bfa; }
+  .hook-card:nth-child(3) { border-left-color: #4ade80; }
+  .hook-title {
+    font-size: clamp(17px, 1.5vw, 26px);
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+  .hook-desc {
+    font-size: clamp(13px, 1.08vw, 18.5px);
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  .url-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: clamp(12px, 1.4vh, 18px) clamp(18px, 1.8vw, 28px);
+    background: rgba(9, 13, 22, 0.85);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+  }
+  .url-text {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(15px, 1.45vw, 25px);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .url-tag {
+    font-size: clamp(12px, 1vw, 16px);
+    color: var(--green);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Right Half: Full Half-Page Giant QR Code */
+  .right-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(24px, 3.5vw, 56px);
+    background: linear-gradient(160deg, rgba(56, 189, 248, 0.10) 0%, rgba(167, 139, 250, 0.14) 100%);
+    border-left: 1px solid rgba(148, 163, 184, 0.18);
+  }
+  .qr-frame {
+    width: min(82%, 76vh);
+    aspect-ratio: 1 / 1;
+    background: #ffffff;
+    border-radius: 28px;
+    padding: clamp(16px, 2vw, 32px);
+    box-shadow:
+      0 0 0 8px rgba(56, 189, 248, 0.22),
+      0 28px 80px rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .scan-caption {
+    margin-top: clamp(16px, 2.2vh, 28px);
+    text-align: center;
+  }
+  .scan-title {
+    font-size: clamp(22px, 2vw, 34px);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.01em;
+  }
+  .scan-sub {
+    font-size: clamp(14px, 1.15vw, 20px);
+    color: var(--accent);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <main class="poster">
+    <section class="left-pane">
+      <div>
+        <div class="top-badges">
+          <span class="pill">🤝 Co-Attend × Co-Attention</span>
+          <span class="pill pill-purple">NeurIPS 2026 · Sydney · Atlanta · Paris · Virtual</span>
+        </div>
+        <div class="brand-row">
+          <h1 class="brand-name">CoAttend</h1>
+          <span class="brand-sub">顶会人脉偶遇外挂</span>
+        </div>
+        <div class="hero-headline">
+          看看你领英里今天谁也在悉尼 / 亚特兰大 / 巴黎会场
+        </div>
+        <div class="hero-en">
+          “Stop finding out your friends were at NeurIPS from their airport tweets.”
+        </div>
+      </div>
+
+      <div class="hooks">
+        <div class="hook-card">
+          <div class="hook-title">🎯 「顶会偶遇外挂」 · 2 万人会场 10 秒锁定熟人</div>
+          <div class="hook-desc">
+            一键求交集：直接查出你领英/通讯录里哪些朋友、前同事与合作者在会场，精确到分会场与具体 <strong>Poster 展位号</strong>。
+          </div>
+        </div>
+        <div class="hook-card">
+          <div class="hook-title">☕ 「别等散会才看朋友圈」 · 免安装打开即用</div>
+          <div class="hook-desc">
+            浏览器一键导出领英 <code>Connections.csv</code> → 拖入网页立即生成你的 NeurIPS 约饭 / 约咖啡清单（同时提供 Win / Mac / Linux 单文件版）。
+          </div>
+        </div>
+        <div class="hook-card">
+          <div class="hook-title">🕵️ 「2 万人顶会的私人人脉侦察兵，纯本地零上传」</div>
+          <div class="hook-desc">
+            双源覆盖 <strong>官方 App 参会名录 (~1.97 万人) + 公开接收论文库 (9,275 篇 / 3.7 万作者)</strong>，全程浏览器本地计算，绝不上传服务器。
+          </div>
+        </div>
+      </div>
+
+      <div class="url-bar">
+        <span class="url-text">http://gouqi12138.github.io/CoAttend/</span>
+        <span class="url-tag">🔒 100% Local · MIT Open Source</span>
+      </div>
+    </section>
+
+    <section class="right-pane">
+      <div class="qr-frame">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges" role="img" aria-label="QR Code for http://gouqi12138.github.io/CoAttend/">
+          <rect width="37" height="37" fill="#ffffff"/>
+          <path d="M4,4h7v1h-7zM12,4h2v1h-2zM18,4h2v1h-2zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM13,5h3v1h-3zM23,5h2v1h-2zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM13,6h1v1h-1zM16,6h1v1h-1zM18,6h2v1h-2zM21,6h2v1h-2zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM12,7h3v1h-3zM16,7h1v1h-1zM19,7h2v1h-2zM22,7h2v1h-2zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h1v1h-1zM15,8h2v1h-2zM18,8h3v1h-3zM22,8h1v1h-1zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM15,9h1v1h-1zM21,9h4v1h-4zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM12,11h2v1h-2zM16,11h2v1h-2zM21,11h1v1h-1zM24,11h1v1h-1zM4,12h1v1h-1zM8,12h1v1h-1zM10,12h3v1h-3zM15,12h1v1h-1zM17,12h1v1h-1zM19,12h1v1h-1zM21,12h3v1h-3zM25,12h5v1h-5zM32,12h1v1h-1zM5,13h2v1h-2zM8,13h2v1h-2zM13,13h1v1h-1zM17,13h6v1h-6zM25,13h2v1h-2zM28,13h5v1h-5zM5,14h2v1h-2zM8,14h1v1h-1zM10,14h2v1h-2zM13,14h1v1h-1zM19,14h1v1h-1zM22,14h1v1h-1zM24,14h3v1h-3zM32,14h1v1h-1zM4,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM14,15h1v1h-1zM16,15h1v1h-1zM18,15h2v1h-2zM21,15h1v1h-1zM26,15h3v1h-3zM31,15h2v1h-2zM4,16h1v1h-1zM8,16h1v1h-1zM10,16h3v1h-3zM15,16h1v1h-1zM17,16h2v1h-2zM21,16h1v1h-1zM24,16h1v1h-1zM31,16h1v1h-1zM6,17h1v1h-1zM8,17h1v1h-1zM12,17h4v1h-4zM19,17h4v1h-4zM25,17h5v1h-5zM31,17h2v1h-2zM5,18h4v1h-4zM10,18h1v1h-1zM13,18h9v1h-9zM24,18h3v1h-3zM30,18h1v1h-1zM32,18h1v1h-1zM5,19h1v1h-1zM7,19h2v1h-2zM11,19h1v1h-1zM13,19h1v1h-1zM17,19h1v1h-1zM19,19h1v1h-1zM21,19h5v1h-5zM27,19h1v1h-1zM31,19h2v1h-2zM4,20h2v1h-2zM10,20h1v1h-1zM12,20h3v1h-3zM17,20h1v1h-1zM20,20h2v1h-2zM23,20h2v1h-2zM27,20h1v1h-1zM29,20h1v1h-1zM31,20h1v1h-1zM4,21h1v1h-1zM6,21h3v1h-3zM12,21h1v1h-1zM16,21h7v1h-7zM25,21h4v1h-4zM31,21h2v1h-2zM6,22h1v1h-1zM8,22h3v1h-3zM12,22h1v1h-1zM15,22h2v1h-2zM19,22h2v1h-2zM22,22h1v1h-1zM25,22h2v1h-2zM29,22h2v1h-2zM32,22h1v1h-1zM7,23h1v1h-1zM9,23h1v1h-1zM11,23h1v1h-1zM13,23h3v1h-3zM18,23h2v1h-2zM21,23h4v1h-4zM26,23h1v1h-1zM31,23h2v1h-2zM4,24h5v1h-5zM10,24h2v1h-2zM13,24h1v1h-1zM16,24h3v1h-3zM20,24h3v1h-3zM24,24h6v1h-6zM32,24h1v1h-1zM12,25h2v1h-2zM15,25h1v1h-1zM19,25h6v1h-6zM28,25h1v1h-1zM32,25h1v1h-1zM4,26h7v1h-7zM12,26h2v1h-2zM15,26h1v1h-1zM17,26h3v1h-3zM22,26h3v1h-3zM26,26h1v1h-1zM28,26h3v1h-3zM32,26h1v1h-1zM4,27h1v1h-1zM10,27h1v1h-1zM13,27h3v1h-3zM17,27h1v1h-1zM19,27h4v1h-4zM24,27h1v1h-1zM28,27h2v1h-2zM32,27h1v1h-1zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h2v1h-2zM17,28h1v1h-1zM23,28h7v1h-7zM31,28h1v1h-1zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM16,29h3v1h-3zM20,29h1v1h-1zM22,29h3v1h-3zM27,29h1v1h-1zM30,29h1v1h-1zM32,29h1v1h-1zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM13,30h1v1h-1zM15,30h3v1h-3zM19,30h1v1h-1zM24,30h1v1h-1zM29,30h4v1h-4zM4,31h1v1h-1zM10,31h1v1h-1zM13,31h1v1h-1zM21,31h6v1h-6zM28,31h2v1h-2zM31,31h2v1h-2zM4,32h7v1h-7zM12,32h3v1h-3zM16,32h1v1h-1zM18,32h2v1h-2zM21,32h1v1h-1zM23,32h5v1h-5zM29,32h1v1h-1zM31,32h1v1h-1z" fill="#090d16"/>
+        </svg>
+      </div>
+      <div class="scan-caption">
+        <div class="scan-title">📱 扫码立即体验 · Scan to Launch</div>
+        <div class="scan-sub">Zero Install · Runs 100% in Your Browser</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
