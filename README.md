@@ -12,11 +12,11 @@
 [![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25%20Local-fde047.svg)](#privacy--responsible-use)
 [![NeurIPS 2026 Ready](https://img.shields.io/badge/NeurIPS-2026%20Ready-a78bfa.svg)](#quick-start)
 
-> *"Stop finding out your friends were at NeurIPS from their airport tweets."*
+> *"See who from your LinkedIn is in town for NeurIPS (Sydney / Atlanta / Paris) right now — stop finding out your friends were there from their airport tweets."*
 
 </div>
 
-- 🎯 **Your Conference Serendipity Hack**: 20,000 people at NeurIPS — spot every LinkedIn connection in the venue and which poster they're standing at (**Sydney / Atlanta / Paris / Virtual**) in **10 seconds**.
+- 🎯 **Your Conference Serendipity Hack**: See who from your LinkedIn is in town for NeurIPS (**Sydney / Atlanta / Paris / Virtual**) right now — 20,000 attendees, 10 seconds to spot every connection in the venue and which poster they're standing at.
 - ☕ **Don't Wait Until the Post-Conf Recap**: Generate your personal NeurIPS coffee & dinner hit-list from LinkedIn, Google Contacts, CSV, JSON, or TXT in one command.
 - 🕵️ **Your Personal Radar for 20,000-Person AI Conferences — Zero Cloud Uploads, 100% Local**: Everything runs locally on your machine; your contacts and credentials are never uploaded to third-party servers.
 - 🔍 **Dual-Source Coverage**:
