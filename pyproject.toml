@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "neurips-network-matcher"
+name = "coattend"
 version = "0.1.0"
-description = "Find the intersection between your contacts (LinkedIn, CSV, etc.) and NeurIPS conference attendees & authors."
+description = "Co-Attention for AI conferences — find who in your network is co-attending NeurIPS."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -17,6 +17,11 @@ dependencies = [
     "websockets>=13.0",
 ]
 
+[project.urls]
+Homepage = "https://gouqi12138.github.io/CoAttend/"
+Repository = "https://github.com/GouQi12138/CoAttend"
+Issues = "https://github.com/GouQi12138/CoAttend/issues"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
@@ -24,6 +29,7 @@ dev = [
 ]
 
 [project.scripts]
+coattend = "neurips_network_matcher.cli:main"
 neurips-match = "neurips_network_matcher.cli:main"
 
 [tool.setuptools.packages.find]

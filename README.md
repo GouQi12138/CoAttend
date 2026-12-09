@@ -1,11 +1,30 @@
-# neurips-network-matcher
+<div align="center">
 
-Find who in your contact network (LinkedIn, Google Contacts, CSV, JSON, or plain list) is attending **NeurIPS** — by intersecting your local contacts against:
+# 🤝 CoAttend
 
-1. **NeurIPS Official App Attendee Directory (Algolia `attendees-prod`)** — covers registered attendees who opted in to visibility in the official NeurIPS mobile app (requires your own attendee sign-in token bundle).
-2. **NeurIPS Public Accepted Papers Dataset (`neurips-<year>-orals-posters.json`)** — works **out of the box with zero login**, covering all accepted paper authors with multi-site session labels (**Sydney**, **Atlanta**, **Paris**, **Virtual**) and poster locations.
+### *Co-Attention for AI Conferences — Find Who in Your Network Is Co-Attending NeurIPS*
 
-Everything runs **locally**; your contacts and credentials are never uploaded to third-party services.
+[**English**](./README.md) · [**简体中文**](./README.zh-CN.md) · [**🌐 Interactive Homepage**](https://gouqi12138.github.io/CoAttend/)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](./LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-86efac.svg)](./pyproject.toml)
+[![Privacy: 100% Local](https://img.shields.io/badge/Privacy-100%25%20Local-fde047.svg)](#privacy--responsible-use)
+[![NeurIPS 2026 Ready](https://img.shields.io/badge/NeurIPS-2026%20Ready-a78bfa.svg)](#quick-start)
+
+> *"Stop finding out your friends were at NeurIPS from their airport tweets."*
+
+</div>
+
+---
+
+## Why CoAttend?
+
+- ☕ **20,000 Attendees → Your 30 Coffee Chats**: Intersect your contact network (LinkedIn, Google Contacts, CSV, JSON, or plain list) against NeurIPS in **10 seconds**.
+- 🎯 **Engineered Serendipity**: Know who you'll bump into — down to conference site (**Sydney**, **Atlanta**, **Paris**, **Virtual**) and exact **Poster number** — before you step into the venue.
+- 🔍 **Dual-Source Coverage**:
+  1. **NeurIPS Official App Attendee Directory (Algolia `attendees-prod`)** — registered attendees who opted in to visibility in the official NeurIPS mobile app (uses your own attendee sign-in token bundle).
+  2. **NeurIPS Public Accepted Papers Dataset (`neurips-<year>-orals-posters.json`)** — works **out of the box with zero login**, covering all accepted paper authors with multi-site session labels and poster locations.
+- 🔒 **100% Local & Private**: Everything runs on your machine; your contacts and credentials are never uploaded to third-party servers.
 
 ---
 
@@ -25,26 +44,27 @@ pip install -e ".[dev]"
 
 Choose whichever works best for you:
 
-- **Option A — Official LinkedIn Data Archive (zero automation risk)**:
-  Go to [LinkedIn Download your data](https://www.linkedin.com/mypreferences/d/download-my-data), select **Download larger data archive** (first radio option — LinkedIn moved `Connections` out of the individual checkboxes; archive typically arrives via email within 24–48 hours), and extract `Connections.csv`.
-- **Option B — Instant local browser export (no waiting)**:
+- **Option A — Instant local browser export (no waiting)**:
   ```bash
-  neurips-match fetch-linkedin --out Connections.csv
+  coattend fetch-linkedin --out Connections.csv
   ```
-  Opens your locally installed Edge/Chrome with a dedicated persistent profile (`.cache/linkedin-browser-profile`, gitignored, `navigator.webdriver = false`), waits for you to sign in if needed, scrolls your own Connections page at human pace, passively captures the page's loaded connections, extracts company names from headlines, and saves `Connections.csv`.
+  Opens your locally installed Edge/Chrome with a dedicated persistent profile (`.cache/linkedin-browser-profile`, gitignored), waits for you to sign in if needed, scrolls your own Connections page at human pace, passively captures the page's loaded connections, extracts company names from headlines, and saves `Connections.csv`.
+- **Option B — Official LinkedIn Data Archive (zero automation risk)**:
+  Go to [LinkedIn Download your data](https://www.linkedin.com/mypreferences/d/download-my-data), select **Download larger data archive** (first radio option — LinkedIn moved `Connections` out of the individual checkboxes; archive typically arrives via email within 24–48 hours), and extract `Connections.csv`.
 - **Option C — Any contact list**: Google Contacts CSV, generic CSV (`Name, Company`), JSON, or plain TXT (`Name, Company` per line).
 
-### 2. Run immediately (no NeurIPS login needed — Paper Authors mode)
+### 2. Run immediately (zero NeurIPS login needed — Paper Authors mode)
 
 ```bash
-neurips-match match \
+coattend match \
   --contacts Connections.csv \
   --location sydney \
-  --out matches.csv \
-  --html report.html
+  --out output/matches.csv \
+  --html output/report.html
 ```
 
 - Automatically downloads & caches `neurips-2026-orals-posters.json` in `.cache/` (re-runs take <1s).
+- Generates a self-contained **bilingual (`EN / 中文`) interactive HTML report** (`output/report.html`) with live search and site/confidence filters.
 - Handles LinkedIn's `Notes:` preamble, UTF-8 BOM, Google Contacts CSV, generic CSV (`Name, Company`), JSON, and TXT (`Name, Company` per line).
 
 ### 3. Enable NeurIPS Official App Attendee Directory (non-author attendees too)
@@ -53,7 +73,7 @@ The NeurIPS mobile app queries Algolia's `attendees-prod` index with a read-only
 
 **Option A — One-command sign-in (recommended, verified live on NeurIPS 2026):**
 ```bash
-neurips-match login-web --out bundle.json
+coattend login-web --out bundle.json
 ```
 *(Passwordless / email-link accounts can instead pass a browser `sessionid` cookie via `--sessionid`.)*
 
@@ -64,17 +84,17 @@ neurips-match login-web --out bundle.json
 
 Verify your credentials:
 ```bash
-neurips-match check-auth --bundle bundle.json
+coattend check-auth --bundle bundle.json
 ```
 
 Run dual-source matching (Official App Directory + Paper Authors):
 ```bash
-neurips-match match \
+coattend match \
   --contacts Connections.csv \
   --bundle bundle.json \
-  --out matches.csv \
-  --html report.html \
-  --json matches.json
+  --out output/matches.csv \
+  --html output/report.html \
+  --json output/matches.json
 ```
 
 ---
@@ -98,13 +118,15 @@ Academic conferences have heavy name collisions (in NeurIPS 2026 alone, 1,721 di
 
 ## CLI Reference
 
+*(Both `coattend` and the legacy alias `neurips-match` are installed automatically.)*
+
 | Command | Purpose |
 |---|---|
-| `neurips-match fetch-linkedin` | Open local Edge/Chrome to export your own LinkedIn Connections page to `Connections.csv` |
-| `neurips-match match -c <file>` | Match contacts against NeurIPS sources (`--source auto\|both\|directory\|papers`, `--location sydney\|atlanta\|paris`, `--min-confidence high\|medium\|low`, `--company-filter`, `--out`, `--json`, `--html`) |
-| `neurips-match sync-papers` | Pre-download / refresh `neurips-<year>-orals-posters.json` |
-| `neurips-match check-auth` | Verify `bundle.json` / env vars against Algolia `attendees-prod` |
-| `neurips-match login-web` | Attempt to obtain `bundle.json` using your `neurips.cc` web account |
+| `coattend fetch-linkedin` | Open local Edge/Chrome to export your own LinkedIn Connections page to `Connections.csv` |
+| `coattend match -c <file>` | Match contacts against NeurIPS sources (`--source auto\|both\|directory\|papers`, `--location sydney\|atlanta\|paris`, `--min-confidence high\|medium\|low`, `--company-filter`, `--out`, `--json`, `--html`) |
+| `coattend login-web` | Sign in with your `neurips.cc` account to save `bundle.json` |
+| `coattend check-auth` | Verify `bundle.json` / env vars against Algolia `attendees-prod` |
+| `coattend sync-papers` | Pre-download / refresh `neurips-<year>-orals-posters.json` |
 
 ---
 

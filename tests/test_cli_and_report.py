@@ -79,7 +79,10 @@ def test_cli_match_exports_csv_json_and_html(tmp_path: Path):
     assert jdata["total_matches"] == 1
     assert jdata["matches"][0]["papers"][0]["poster_position"] == "#S101"
 
-    # Verify HTML escapes angle brackets cleanly
+    # Verify HTML escapes angle brackets cleanly and includes CoAttend bilingual UI
     html_text = out_html.read_text(encoding="utf-8")
     assert "Scaling Agents &lt;Safely&gt;" in html_text
     assert "https://www.linkedin.com/in/fmoreau" in html_text
+    assert "CoAttend · NeurIPS 2026" in html_text
+    assert "参会人脉交集报告" in html_text
+    assert 'id="langToggle"' in html_text

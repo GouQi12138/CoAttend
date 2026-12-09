@@ -13,6 +13,7 @@ build/
 .cache/
 output/
 *.html
+!docs/*.html
 *.part
 *.tmp
 

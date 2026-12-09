@@ -1,3 +1,3 @@
-"""NeurIPS Network Matcher: intersect your contacts with NeurIPS attendees & authors."""
+"""CoAttend: Co-Attention for AI conferences -- intersect contacts with NeurIPS."""
 
 __version__ = "0.1.0"

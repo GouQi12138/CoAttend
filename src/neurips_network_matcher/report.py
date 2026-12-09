@@ -311,7 +311,7 @@ def write_html_report(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NeurIPS {year} Network Intersection Report</title>
+<title>CoAttend · NeurIPS {year} Network Intersection Report</title>
 <style>
   :root {{
     --bg:#0f172a; --card:#1e293b; --text:#e2e8f0;
@@ -323,8 +323,18 @@ def write_html_report(
     font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   }}
   .wrap {{ max-width:1400px; margin:0 auto; }}
-  h1 {{ margin:0 0 8px; font-size:24px; }}
+  .topbar {{
+    display:flex; justify-content:space-between;
+    align-items:flex-start; gap:16px; flex-wrap:wrap;
+  }}
+  h1 {{ margin:0 0 6px; font-size:24px; }}
+  .tagline {{ color:var(--accent); font-size:13px; font-weight:500; margin-bottom:6px; }}
   .meta {{ color:var(--muted); font-size:14px; margin-bottom:20px; }}
+  .lang-btn {{
+    background:var(--card); color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:6px 12px; font-size:13px; cursor:pointer;
+  }}
+  .lang-btn:hover {{ border-color:var(--accent); color:var(--accent); }}
   .stats {{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:18px; }}
   .stat {{
     background:var(--card); border:1px solid var(--border);
@@ -371,37 +381,51 @@ def write_html_report(
 </head>
 <body>
 <div class="wrap">
-  <h1>NeurIPS {year} — Contact Intersection Report</h1>
-  <div class="meta">Contacts scanned: {total_contacts} · Sources: {src_text}</div>
+  <div class="topbar">
+    <div>
+      <h1 id="title">CoAttend · NeurIPS {year} — Contact Intersection Report</h1>
+      <div class="tagline" id="tagline">
+        Co-Attention for AI conferences — engineered serendipity, 100% local.
+      </div>
+      <div class="meta" id="meta" data-total="{total_contacts}" data-src="{src_text}">
+        Contacts scanned: {total_contacts} · Sources: {src_text}
+      </div>
+    </div>
+    <button class="lang-btn" id="langToggle" type="button">中文 / EN</button>
+  </div>
   <div class="stats">
     <div class="stat">
-      <div class="num">{len(matches)}</div><div class="lbl">Total Matches</div>
+      <div class="num">{len(matches)}</div>
+      <div class="lbl" data-i18n="stat_total">Total Matches</div>
     </div>
     <div class="stat">
-      <div class="num" style="color:#86efac">{high}</div><div class="lbl">High Confidence</div>
+      <div class="num" style="color:#86efac">{high}</div>
+      <div class="lbl" data-i18n="stat_high">High Confidence</div>
     </div>
     <div class="stat">
-      <div class="num" style="color:#fde047">{med}</div><div class="lbl">Medium Confidence</div>
+      <div class="num" style="color:#fde047">{med}</div>
+      <div class="lbl" data-i18n="stat_med">Medium Confidence</div>
     </div>
     <div class="stat">
-      <div class="num" style="color:#cbd5e1">{low}</div><div class="lbl">Low / Ambiguous</div>
+      <div class="num" style="color:#cbd5e1">{low}</div>
+      <div class="lbl" data-i18n="stat_low">Low / Ambiguous</div>
     </div>
   </div>
   <div class="controls">
     <input id="q" type="search" placeholder="Search name, company, affiliation, paper title...">
     <select id="conf">
-      <option value="">All confidence</option>
-      <option value="high">High only</option>
-      <option value="medium">Medium only</option>
-      <option value="low">Low only</option>
+      <option value="" data-i18n="conf_all">All confidence</option>
+      <option value="high" data-i18n="conf_high">High only</option>
+      <option value="medium" data-i18n="conf_med">Medium only</option>
+      <option value="low" data-i18n="conf_low">Low only</option>
     </select>
     <select id="src">
-      <option value="">All sources</option>
-      <option value="app_directory">App Directory</option>
-      <option value="paper_author">Paper Authors</option>
+      <option value="" data-i18n="src_all">All sources</option>
+      <option value="app_directory" data-i18n="src_dir">App Directory</option>
+      <option value="paper_author" data-i18n="src_paper">Paper Authors</option>
     </select>
     <select id="loc">
-      <option value="">All sites</option>
+      <option value="" data-i18n="loc_all">All sites</option>
       <option value="sydney">Sydney</option>
       <option value="atlanta">Atlanta</option>
       <option value="paris">Paris</option>
@@ -412,8 +436,13 @@ def write_html_report(
   <table>
     <thead>
       <tr>
-        <th>Conf</th><th>Source</th><th>Contact</th><th>Company</th>
-        <th>NeurIPS Match</th><th>Site</th><th>Papers / Notes</th>
+        <th data-i18n="th_conf">Conf</th>
+        <th data-i18n="th_src">Source</th>
+        <th data-i18n="th_contact">Contact</th>
+        <th data-i18n="th_company">Company</th>
+        <th data-i18n="th_match">NeurIPS Match</th>
+        <th data-i18n="th_site">Site</th>
+        <th data-i18n="th_papers">Papers / Notes</th>
       </tr>
     </thead>
     <tbody id="rows">
@@ -428,6 +457,51 @@ const confEl = document.getElementById('conf');
 const srcEl = document.getElementById('src');
 const locEl = document.getElementById('loc');
 const shownEl = document.getElementById('shown');
+const titleEl = document.getElementById('title');
+const taglineEl = document.getElementById('tagline');
+const metaEl = document.getElementById('meta');
+const langBtn = document.getElementById('langToggle');
+let lang = 'en';
+const dict = {{
+  en: {{
+    title: 'CoAttend · NeurIPS {year} — Contact Intersection Report',
+    tagline: 'Co-Attention for AI conferences — engineered serendipity, 100% local.',
+    meta: (t, s) => `Contacts scanned: ${{t}} · Sources: ${{s}}`,
+    placeholder: 'Search name, company, affiliation, paper title...',
+    stat_total: 'Total Matches',
+    stat_high: 'High Confidence',
+    stat_med: 'Medium Confidence',
+    stat_low: 'Low / Ambiguous',
+    conf_all: 'All confidence',
+    conf_high: 'High only',
+    conf_med: 'Medium only',
+    conf_low: 'Low only',
+    src_all: 'All sources', src_dir: 'App Directory', src_paper: 'Paper Authors',
+    loc_all: 'All sites',
+    th_conf: 'Conf', th_src: 'Source', th_contact: 'Contact', th_company: 'Company',
+    th_match: 'NeurIPS Match', th_site: 'Site', th_papers: 'Papers / Notes',
+    showing: (n, total) => `Showing ${{n}} / ${{total}}`
+  }},
+  zh: {{
+    title: 'CoAttend · NeurIPS {year} — 参会人脉交集报告',
+    tagline: '顶会里的 Co-Attention —— 把“偶遇”变成确定性，100% 纯本地运行。',
+    meta: (t, s) => `已扫描联系人：${{t}} · 数据源：${{s}}`,
+    placeholder: '搜索姓名、公司、机构、论文标题...',
+    stat_total: '匹配总数',
+    stat_high: '高置信度 (High)',
+    stat_med: '中置信度 (Medium)',
+    stat_low: '低 / 待核实 (Low)',
+    conf_all: '全部置信度',
+    conf_high: '仅高置信度',
+    conf_med: '仅中置信度',
+    conf_low: '仅低置信度',
+    src_all: '全部来源', src_dir: 'App 参会名录', src_paper: '论文作者库',
+    loc_all: '全部会场',
+    th_conf: '置信度', th_src: '来源', th_contact: '联系人', th_company: '所在公司',
+    th_match: 'NeurIPS 匹配结果', th_site: '会场', th_papers: '论文 / 展位详情',
+    showing: (n, total) => `显示 ${{n}} / 共 ${{total}} 条`
+  }}
+}};
 function apply() {{
   const q = qEl.value.trim().toLowerCase();
   const c = confEl.value;
@@ -442,8 +516,23 @@ function apply() {{
     r.style.display = ok ? '' : 'none';
     if (ok) n++;
   }}
-  shownEl.textContent = `Showing ${{n}} / ${{rows.length}}`;
+  shownEl.textContent = dict[lang].showing(n, rows.length);
 }}
+function setLang(next) {{
+  lang = next;
+  const d = dict[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  titleEl.textContent = d.title;
+  taglineEl.textContent = d.tagline;
+  metaEl.textContent = d.meta(metaEl.dataset.total, metaEl.dataset.src);
+  qEl.placeholder = d.placeholder;
+  document.querySelectorAll('[data-i18n]').forEach(el => {{
+    const k = el.getAttribute('data-i18n');
+    if (d[k]) el.textContent = d[k];
+  }});
+  apply();
+}}
+langBtn.addEventListener('click', () => setLang(lang === 'en' ? 'zh' : 'en'));
 [qEl, confEl, srcEl, locEl].forEach(el => el.addEventListener('input', apply));
 apply();
 </script>

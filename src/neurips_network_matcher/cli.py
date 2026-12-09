@@ -175,7 +175,7 @@ def _cmd_fetch_linkedin(args: argparse.Namespace, console: Console) -> int:
         f"({with_company} with company extracted from headline)."
     )
     console.print(
-        f"Next step: [bold]neurips-match match --contacts {out_path} "
+        f"Next step: [bold]coattend match --contacts {out_path} "
         f"--bundle bundle.json --out output/matches.csv --html output/report.html[/bold]"
     )
     return 0
@@ -390,10 +390,10 @@ def _cmd_match(args: argparse.Namespace, console: Console) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="neurips-match",
+        prog="coattend",
         description=(
-            "Find the intersection between your contacts (LinkedIn/CSV/etc.) "
-            "and NeurIPS attendees & authors."
+            "CoAttend: Co-Attention for AI conferences -- find who in your network "
+            "is co-attending NeurIPS."
         ),
     )
     sub = parser.add_subparsers(dest="command", required=True)

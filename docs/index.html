@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoAttend — Co-Attention for AI Conferences (NeurIPS Network Matcher)</title>
+<meta name="description" content="Stop finding out your friends were at NeurIPS from their airport tweets. Intersect your LinkedIn & contacts with NeurIPS attendees and paper authors in 10 seconds, 100% locally.">
+<style>
+  :root {
+    --bg:#090d16;
+    --bg-elev:#111827;
+    --card:#162033;
+    --card-hover:#1d2b44;
+    --text:#f1f5f9;
+    --muted:#94a3b8;
+    --border:#26354d;
+    --accent:#38bdf8;
+    --accent-2:#a78bfa;
+    --green:#4ade80;
+    --yellow:#facc15;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0;
+    background:radial-gradient(circle at 50% 0%, #172554 0%, var(--bg) 52%);
+    color:var(--text);
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.6;
+  }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .container { max-width:1160px; margin:0 auto; padding:0 24px; }
+
+  /* Nav */
+  header {
+    position:sticky; top:0; z-index:20;
+    backdrop-filter:blur(12px);
+    background:rgba(9,13,22,0.82);
+    border-bottom:1px solid var(--border);
+  }
+  .nav {
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px; gap:16px;
+  }
+  .brand {
+    display:flex; align-items:center; gap:10px;
+    font-weight:800; font-size:20px; letter-spacing:-0.02em; color:var(--text);
+  }
+  .brand-badge {
+    font-size:11px; font-weight:600; padding:2px 8px; border-radius:999px;
+    background:rgba(56,189,248,0.14); color:var(--accent); border:1px solid rgba(56,189,248,0.3);
+  }
+  .nav-actions { display:flex; align-items:center; gap:10px; }
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 14px; border-radius:8px; font-size:13px; font-weight:600;
+    border:1px solid var(--border); background:var(--card); color:var(--text);
+    cursor:pointer; transition:all .15s ease; text-decoration:none !important;
+  }
+  .btn:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-primary {
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    color:#090d16 !important; border:none;
+  }
+  .btn-primary:hover { opacity:0.92; }
+
+  /* Hero */
+  .hero { padding:64px 0 40px; text-align:center; }
+  .eyebrow {
+    display:inline-block; padding:5px 14px; border-radius:999px;
+    background:rgba(167,139,250,0.14); border:1px solid rgba(167,139,250,0.35);
+    color:#c4b5fd; font-size:13px; font-weight:600; margin-bottom:18px;
+  }
+  .hero h1 {
+    font-size:clamp(32px, 5vw, 54px);
+    line-height:1.12; margin:0 auto 16px; max-width:900px;
+    letter-spacing:-0.03em;
+  }
+  .gradient-text {
+    background:linear-gradient(90deg, #38bdf8, #a78bfa, #f472b6);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+  .hero-quote {
+    font-size:clamp(16px, 2.2vw, 21px);
+    color:#e2e8f0; max-width:740px; margin:0 auto 12px;
+    font-style:italic;
+  }
+  .hero-sub {
+    color:var(--muted); font-size:16px; max-width:720px; margin:0 auto 28px;
+  }
+  .hero-cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+
+  /* Slogan / Value Grid */
+  .grid-3 {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+    gap:18px; margin:36px 0 52px;
+  }
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:22px; transition:transform .15s ease, border-color .15s ease;
+  }
+  .card:hover { transform:translateY(-2px); border-color:rgba(56,189,248,0.45); }
+  .card-icon { font-size:24px; margin-bottom:10px; }
+  .card h3 { margin:0 0 8px; font-size:18px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
+
+  /* Section Titles */
+  .section-title {
+    font-size:26px; font-weight:800; margin:0 0 8px; letter-spacing:-0.02em;
+  }
+  .section-sub { color:var(--muted); font-size:15px; margin:0 0 22px; }
+
+  /* Demo Preview Box */
+  .demo-box {
+    background:var(--bg-elev); border:1px solid var(--border);
+    border-radius:16px; padding:22px; margin-bottom:56px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.45);
+  }
+  .demo-header {
+    display:flex; justify-content:space-between; align-items:center;
+    flex-wrap:wrap; gap:12px; margin-bottom:16px;
+  }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .stat {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:10px; padding:10px 16px; min-width:125px;
+  }
+  .stat .num { font-size:20px; font-weight:700; }
+  .stat .lbl { font-size:11px; color:var(--muted); }
+  .controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; align-items:center; }
+  input[type=search], select {
+    background:var(--card); color:var(--text); border:1px solid var(--border);
+    border-radius:8px; padding:8px 12px; font-size:13px;
+  }
+  input[type=search] { min-width:240px; flex:1; }
+  .table-wrap { overflow-x:auto; }
+  table {
+    width:100%; border-collapse:collapse; background:var(--card);
+    border-radius:10px; overflow:hidden; font-size:13.5px;
+  }
+  th, td {
+    padding:10px 12px; text-align:left;
+    border-bottom:1px solid var(--border); vertical-align:top;
+  }
+  th {
+    background:#0b1220; color:var(--muted); font-weight:600;
+    font-size:11px; text-transform:uppercase; letter-spacing:.04em;
+  }
+  tr:hover td { background:rgba(56,189,248,.05); }
+  .sub { color:var(--muted); font-size:12px; margin-top:2px; }
+  .badge {
+    display:inline-block; padding:2px 8px; border-radius:999px;
+    font-size:11px; font-weight:700;
+  }
+  .badge-high { background:#14532d; color:#86efac; }
+  .badge-medium { background:#713f12; color:#fde047; }
+  .badge-low { background:#334155; color:#cbd5e1; }
+  .pill {
+    display:inline-block; padding:2px 8px; border-radius:6px;
+    background:#1e3a5f; color:#93c5fd; font-size:12px; white-space:nowrap;
+  }
+
+  /* Quick Start Terminal Cards */
+  .steps { display:grid; gap:16px; margin-bottom:56px; }
+  .step-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px; padding:18px 20px;
+  }
+  .step-head {
+    display:flex; justify-content:space-between; align-items:center;
+    gap:12px; margin-bottom:10px;
+  }
+  .step-title { font-weight:700; font-size:15px; }
+  pre {
+    margin:0; padding:14px 16px; border-radius:8px;
+    background:#090d16; border:1px solid var(--border);
+    color:#e2e8f0; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13px; overflow-x:auto;
+  }
+
+  footer {
+    border-top:1px solid var(--border); padding:28px 0 40px;
+    color:var(--muted); font-size:13px; text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="brand">
+      <span>🤝 CoAttend</span>
+      <span class="brand-badge">NeurIPS 2026</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn" id="langBtn" type="button">🌐 中文 / English</button>
+      <a class="btn" href="https://github.com/GouQi12138/CoAttend/blob/main/README.zh-CN.md" id="docLink">📖 Docs</a>
+      <a class="btn btn-primary" href="https://github.com/GouQi12138/CoAttend" target="_blank" rel="noopener">★ GitHub</a>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow" data-i18n="eyebrow">Co-Attend × Co-Attention · 100% Local & Private</div>
+    <h1>
+      <span data-i18n="hero_title_1">Co-Attention for AI Conferences:</span><br>
+      <span class="gradient-text" data-i18n="hero_title_2">Find Who in Your Network Is at NeurIPS</span>
+    </h1>
+    <p class="hero-quote" data-i18n="hero_quote">
+      “Stop finding out your friends were at NeurIPS from their airport tweets.”
+    </p>
+    <p class="hero-sub" data-i18n="hero_sub">
+      20,000 attendees at NeurIPS. Intersect your LinkedIn connections & contact list with the official NeurIPS App Directory and Accepted Paper Authors in 10 seconds — down to conference site (Sydney / Atlanta / Paris) and exact poster number.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#quickstart" data-i18n="cta_start">⚡ Quick Start in 60s</a>
+      <a class="btn" href="#demo" data-i18n="cta_demo">🔍 Try Live Report Preview</a>
+      <a class="btn" href="https://github.com/GouQi12138/CoAttend" target="_blank" rel="noopener">GitHub Repository →</a>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="card">
+      <div class="card-icon">☕</div>
+      <h3 data-i18n="card1_title">20,000 Attendees → Your 30 Coffee Chats</h3>
+      <p data-i18n="card1_desc">
+        Turn an overwhelming conference directory into a high-signal hit-list of ex-colleagues, co-authors, alumni, and LinkedIn connections actually attending this week.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h3 data-i18n="card2_title">Engineered Serendipity</h3>
+      <p data-i18n="card2_desc">
+        Know who you'll bump into before stepping into the venue — filtered by site (Sydney, Atlanta, Paris, Virtual) with exact oral/poster session times and booth numbers.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h3 data-i18n="card3_title">Homonym-Proof & 100% Local</h3>
+      <p data-i18n="card3_desc">
+        Disambiguates 1,721+ colliding author names via NeurIPS author_id and lab/university alias normalization (MIT, MSR, FAIR, DeepMind). Zero cloud uploads.
+      </p>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2 class="section-title" data-i18n="demo_title">Interactive Report Preview</h2>
+    <p class="section-sub" data-i18n="demo_sub">
+      Below is a live sample of the self-contained HTML report generated by <code>coattend match --html output/report.html</code> (with sample fictional data).
+    </p>
+
+    <div class="demo-box">
+      <div class="demo-header">
+        <div>
+          <strong style="font-size:17px" data-i18n="rep_heading">CoAttend · NeurIPS 2026 — Contact Intersection Report</strong>
+          <div class="sub" data-i18n="rep_meta">Contacts scanned: 842 · Sources: App Directory (Algolia), NeurIPS 2026 Paper Authors</div>
+        </div>
+        <span class="sub" id="shownCount"></span>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">4</div><div class="lbl" data-i18n="stat_total">Sample Matches</div></div>
+        <div class="stat"><div class="num" style="color:#86efac">3</div><div class="lbl" data-i18n="stat_high">High Confidence</div></div>
+        <div class="stat"><div class="num" style="color:#fde047">1</div><div class="lbl" data-i18n="stat_med">Medium (Job Change)</div></div>
+      </div>
+
+      <div class="controls">
+        <input id="q" type="search" placeholder="Search name, company, affiliation, paper title...">
+        <select id="conf">
+          <option value="" data-i18n="conf_all">All confidence</option>
+          <option value="high" data-i18n="conf_high">High only</option>
+          <option value="medium" data-i18n="conf_med">Medium only</option>
+        </select>
+        <select id="loc">
+          <option value="" data-i18n="loc_all">All sites</option>
+          <option value="sydney">Sydney</option>
+          <option value="atlanta">Atlanta</option>
+          <option value="paris">Paris</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="th_conf">Conf</th>
+              <th data-i18n="th_src">Source</th>
+              <th data-i18n="th_contact">Your Contact</th>
+              <th data-i18n="th_company">LinkedIn Company</th>
+              <th data-i18n="th_match">NeurIPS Match</th>
+              <th data-i18n="th_site">Site</th>
+              <th data-i18n="th_papers">Papers / Session / Booth</th>
+            </tr>
+          </thead>
+          <tbody id="demoRows">
+            <tr data-conf="high" data-loc="sydney" data-q="felix moreau inria research scientist scaling agents safely sydney poster #s101">
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td><span class="pill">App + Paper</span></td>
+              <td><strong>Félix Moreau</strong><div class="sub">Research Scientist</div></td>
+              <td>Inria</td>
+              <td><strong>Félix Moreau</strong><div class="sub">Inria</div></td>
+              <td>Sydney</td>
+              <td><strong>[Poster] Scaling Agents Safely under Distribution Shift</strong><div class="sub">Sydney Poster Session 3 · Booth #S101</div></td>
+            </tr>
+            <tr data-conf="high" data-loc="sydney" data-q="weijia chen microsoft research msr principal researcher Co-Attention sparse routing sydney oral">
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td><span class="pill">App + Paper</span></td>
+              <td><strong>Wei Jia Chen</strong><div class="sub">Principal Researcher @ MSR</div></td>
+              <td>Microsoft</td>
+              <td><strong>Weijia Chen</strong><div class="sub">Microsoft Research</div></td>
+              <td>Sydney</td>
+              <td><strong>[Oral] Hardware-Aware Co-Attention for Long-Context Reasoning</strong><div class="sub">Sydney Oral Session 1 · ICC Darling Harbour Theatre</div></td>
+            </tr>
+            <tr data-conf="high" data-loc="atlanta" data-q="priya ramanathan google deepmind staff engineer atlanta">
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td><span class="pill">App Directory</span></td>
+              <td><strong>Priya Ramanathan</strong><div class="sub">Staff Research Engineer</div></td>
+              <td>Google DeepMind</td>
+              <td><strong>Priya Ramanathan</strong><div class="sub">Google</div></td>
+              <td>Atlanta</td>
+              <td><div class="sub" data-i18n="note_dir">Registered in Official NeurIPS App Directory (name + affiliation confirmed)</div></td>
+            </tr>
+            <tr data-conf="medium" data-loc="paris" data-q="lukas muller eth zurich mistral ai paris poster #p204">
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td><span class="pill">Paper Author</span></td>
+              <td><strong>Dr. Lukas Müller</strong><div class="sub">PhD Researcher (Alumni)</div></td>
+              <td>ETH Zürich</td>
+              <td><strong>Lukas Muller</strong><div class="sub">Mistral AI</div></td>
+              <td>Paris</td>
+              <td><strong>[Poster] Fast Speculative Decoding on Edge NPUs</strong><div class="sub">Paris Poster Session 2 · #P204 (Unique name match; recent affiliation change)</div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="quickstart">
+    <h2 class="section-title" data-i18n="qs_title">Quick Start</h2>
+    <p class="section-sub" data-i18n="qs_sub">Up and running locally in 3 commands (Python 3.10+).</p>
+
+    <div class="steps">
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-title" data-i18n="step1">1. Install CoAttend</span>
+          <button class="btn copy-btn" data-copy="git clone https://github.com/GouQi12138/CoAttend.git&#10;cd CoAttend&#10;python -m venv .venv&#10;pip install -e &quot;.[dev]&quot;">Copy</button>
+        </div>
+        <pre><code>git clone https://github.com/GouQi12138/CoAttend.git
+cd CoAttend
+python -m venv .venv
+pip install -e ".[dev]"</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-title" data-i18n="step2">2. Export Your LinkedIn Connections Locally (or use any CSV/JSON/TXT)</span>
+          <button class="btn copy-btn" data-copy="coattend fetch-linkedin --out Connections.csv">Copy</button>
+        </div>
+        <pre><code>coattend fetch-linkedin --out Connections.csv</code></pre>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-title" data-i18n="step3">3. Intersect & Generate Your Bilingual Interactive Report</span>
+          <button class="btn copy-btn" data-copy="coattend match --contacts Connections.csv --location sydney --out output/matches.csv --html output/report.html">Copy</button>
+        </div>
+        <pre><code># Zero-login mode (matches against all NeurIPS accepted paper authors):
+coattend match --contacts Connections.csv --location sydney --out output/matches.csv --html output/report.html
+
+# Or sign in once to also match non-author registered NeurIPS App attendees:
+coattend login-web --out bundle.json
+coattend match --contacts Connections.csv --bundle bundle.json --out output/matches.csv --html output/report.html</code></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div data-i18n="footer_text">
+      CoAttend · MIT License · 100% Local Execution · Built for NeurIPS & AI Conference Communities
+    </div>
+  </div>
+</footer>
+
+<script>
+const i18n = {
+  en: {
+    eyebrow: "Co-Attend × Co-Attention · 100% Local & Private",
+    hero_title_1: "Co-Attention for AI Conferences:",
+    hero_title_2: "Find Who in Your Network Is at NeurIPS",
+    hero_quote: "“Stop finding out your friends were at NeurIPS from their airport tweets.”",
+    hero_sub: "20,000 attendees at NeurIPS. Intersect your LinkedIn connections & contact list with the official NeurIPS App Directory and Accepted Paper Authors in 10 seconds — down to conference site (Sydney / Atlanta / Paris) and exact poster number.",
+    cta_start: "⚡ Quick Start in 60s",
+    cta_demo: "🔍 Try Live Report Preview",
+    card1_title: "20,000 Attendees → Your 30 Coffee Chats",
+    card1_desc: "Turn an overwhelming conference directory into a high-signal hit-list of ex-colleagues, co-authors, alumni, and LinkedIn connections actually attending this week.",
+    card2_title: "Engineered Serendipity",
+    card2_desc: "Know who you'll bump into before stepping into the venue — filtered by site (Sydney, Atlanta, Paris, Virtual) with exact oral/poster session times and booth numbers.",
+    card3_title: "Homonym-Proof & 100% Local",
+    card3_desc: "Disambiguates 1,721+ colliding author names via NeurIPS author_id and lab/university alias normalization (MIT, MSR, FAIR, DeepMind). Zero cloud uploads.",
+    demo_title: "Interactive Report Preview",
+    demo_sub: "Below is a live sample of the self-contained HTML report generated by coattend match --html output/report.html (with sample fictional data).",
+    rep_heading: "CoAttend · NeurIPS 2026 — Contact Intersection Report",
+    rep_meta: "Contacts scanned: 842 · Sources: App Directory (Algolia), NeurIPS 2026 Paper Authors",
+    stat_total: "Sample Matches",
+    stat_high: "High Confidence",
+    stat_med: "Medium (Job Change)",
+    conf_all: "All confidence",
+    conf_high: "High only",
+    conf_med: "Medium only",
+    loc_all: "All sites",
+    th_conf: "Conf",
+    th_src: "Source",
+    th_contact: "Your Contact",
+    th_company: "LinkedIn Company",
+    th_match: "NeurIPS Match",
+    th_site: "Site",
+    th_papers: "Papers / Session / Booth",
+    note_dir: "Registered in Official NeurIPS App Directory (name + affiliation confirmed)",
+    qs_title: "Quick Start",
+    qs_sub: "Up and running locally in 3 commands (Python 3.10+).",
+    step1: "1. Install CoAttend",
+    step2: "2. Export Your LinkedIn Connections Locally (or use any CSV/JSON/TXT)",
+    step3: "3. Intersect & Generate Your Bilingual Interactive Report",
+    footer_text: "CoAttend · MIT License · 100% Local Execution · Built for NeurIPS & AI Conference Communities",
+    placeholder: "Search name, company, affiliation, paper title...",
+    doc_href: "https://github.com/GouQi12138/CoAttend/blob/main/README.md",
+    showing: (n, t) => `Showing ${n} / ${t}`
+  },
+  zh: {
+    eyebrow: "Co-Attend（共同参会）× Co-Attention · 100% 纯本地零上传",
+    hero_title_1: "顶会里的 Co-Attention：",
+    hero_title_2: "10 秒找出你的人脉圈里谁也去了 NeurIPS",
+    hero_quote: "“别等朋友发返程推文或朋友圈，才发现你们在同一会场擦肩而过。”",
+    hero_sub: "2 万人逛 NeurIPS，一行命令将你的领英好友/通讯录与「官方 App 参会名录 + 接收论文作者库」求交集——精确到分会场（悉尼 / 亚特兰大 / 巴黎）与具体 Poster 展位号。",
+    cta_start: "⚡ 60 秒快速上手",
+    cta_demo: "🔍 在线体验交互式报告",
+    card1_title: "2 万人会场 → 筛出最该约咖啡的 30 位熟人",
+    card1_desc: "把两万人的陌生参会名录变成你的熟人破冰清单，一眼锁定到场的前同事、论文合作者、校友与同城同行。",
+    card2_title: "把“偶遇”变成确定性",
+    card2_desc: "进会场前按分会场（Sydney / Atlanta / Paris / Virtual）一键过滤，直接看到熟人的 Oral 报告厅或 Poster 展位编号。",
+    card3_title: "学术级重名消歧 + 100% 纯本地隐私保护",
+    card3_desc: "按 author_id 独立建索引，结合高校与大厂实验室别名对齐（MIT、MSR、FAIR、DeepMind 等），精准化解 1,721+ 个重名作者碰撞，所有数据绝不上传云端。",
+    demo_title: "交互式报告在线预览",
+    demo_sub: "下方为 coattend match --html output/report.html 生成的双语交互式报告实机预览（使用虚拟示例数据）：",
+    rep_heading: "CoAttend · NeurIPS 2026 — 参会人脉交集报告",
+    rep_meta: "已扫描联系人：842 · 数据源：官方 App 参会名录 (Algolia)、NeurIPS 2026 接收论文作者库",
+    stat_total: "示例匹配数",
+    stat_high: "高置信度 (High)",
+    stat_med: "中置信度 (跳槽/毕业)",
+    conf_all: "全部置信度",
+    conf_high: "仅高置信度",
+    conf_med: "仅中置信度",
+    loc_all: "全部会场",
+    th_conf: "置信度",
+    th_src: "来源",
+    th_contact: "你的联系人",
+    th_company: "领英公司/机构",
+    th_match: "NeurIPS 匹配学者",
+    th_site: "会场",
+    th_papers: "论文 / 场次 / 展位号",
+    note_dir: "已注册官方 NeurIPS App 参会名录（姓名 + 机构双重吻合）",
+    qs_title: "快速上手",
+    qs_sub: "只需 3 步命令即可在本机运行（支持 Python 3.10+）：",
+    step1: "1. 安装 CoAttend",
+    step2: "2. 本机浏览器一键导出领英好友（或直接使用任意 CSV/JSON/TXT）",
+    step3: "3. 一键匹配并生成中英双语交互式 HTML 报告",
+    footer_text: "CoAttend · MIT 开源协议 · 100% 纯本地运行 · 为 NeurIPS 及 AI 顶会社区打造",
+    placeholder: "搜索姓名、公司、机构、论文标题...",
+    doc_href: "https://github.com/GouQi12138/CoAttend/blob/main/README.zh-CN.md",
+    showing: (n, t) => `显示 ${n} / 共 ${t} 条`
+  }
+};
+
+const params = new URLSearchParams(window.location.search);
+let lang = params.get('lang') === 'zh' || (!params.get('lang') && navigator.language.startsWith('zh')) ? 'zh' : 'en';
+
+const qEl = document.getElementById('q');
+const confEl = document.getElementById('conf');
+const locEl = document.getElementById('loc');
+const rows = Array.from(document.querySelectorAll('#demoRows tr'));
+const shownEl = document.getElementById('shownCount');
+const docLink = document.getElementById('docLink');
+
+function filterDemo() {
+  const q = qEl.value.trim().toLowerCase();
+  const c = confEl.value;
+  const l = locEl.value;
+  let shown = 0;
+  for (const r of rows) {
+    const ok = (!q || r.dataset.q.includes(q))
+      && (!c || r.dataset.conf === c)
+      && (!l || r.dataset.loc === l);
+    r.style.display = ok ? '' : 'none';
+    if (ok) shown++;
+  }
+  shownEl.textContent = i18n[lang].showing(shown, rows.length);
+}
+
+function applyLang(nextLang) {
+  lang = nextLang;
+  const d = i18n[lang];
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (d[key]) el.textContent = d[key];
+  });
+  qEl.placeholder = d.placeholder;
+  docLink.href = d.doc_href;
+  filterDemo();
+}
+
+document.getElementById('langBtn').addEventListener('click', () => {
+  applyLang(lang === 'en' ? 'zh' : 'en');
+});
+[qEl, confEl, locEl].forEach(el => el.addEventListener('input', filterDemo));
+
+document.querySelectorAll('.copy-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(btn.getAttribute('data-copy') || '');
+    const orig = btn.textContent;
+    btn.textContent = lang === 'zh' ? '已复制 ✓' : 'Copied ✓';
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+});
+
+applyLang(lang);
+</script>
+</body>
+</html>
