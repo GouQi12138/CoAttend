@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local caches & outputs
+.cache/
+output/
+*.html
+*.part
+*.tmp
+
+# Secrets & personal data — NEVER commit
+.env
+bundle.json
+*.bundle.json
+Connections*.csv
+*connections*.csv
+matches.csv
+matches.json
