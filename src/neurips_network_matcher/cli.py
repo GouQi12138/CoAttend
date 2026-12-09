@@ -553,7 +553,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_li.add_argument(
         "--browser",
         default="auto",
-        help="Browser to launch: auto, edge, chrome, or full executable path (default: auto).",
+        help="Browser: auto, chrome, edge, brave, arc, chromium, or executable path.",
     )
     p_li.add_argument(
         "--profile-dir",

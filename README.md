@@ -28,8 +28,8 @@
 ## Zero-Install Web App & Prebuilt Binaries
 
 - **🌐 In-Browser Web Matcher (Zero Install, 100% Local)**: Open **[gouqi12138.github.io/CoAttend](https://gouqi12138.github.io/CoAttend/)**, drop your `Connections.csv` (or paste names), and intersect against the auto-refreshed **1.18 MB NeurIPS 2026 index** right inside your browser — zero uploads. Optionally drop `bundle.json` to query the ~19.7k visible NeurIPS App attendees directly via Algolia CORS.
-- **🔖 1-Click LinkedIn Browser Exporter**: Drag the open-source bookmarklet on the homepage (or audit/paste [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) in DevTools Console on your LinkedIn Connections tab) to export `Connections.csv` without installing Python.
-- **⬇ Standalone Desktop Executables**: Download prebuilt single-file binaries for **Windows (`.exe`), macOS (`arm64`), and Linux (`x64`)** from **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)**.
+- **🔖 1-Click LinkedIn Browser Exporter (macOS / Windows / Linux)**: Works in **Safari, Chrome, Edge, Arc, Brave, and Firefox** — copy [`docs/linkedin-helper.js`](./docs/linkedin-helper.js) into DevTools Console (`⌘⌥J` on Mac Chrome/Edge/Arc, `⌘⌥C` on Mac Safari, `Ctrl+Shift+J` on Win/Linux) or drag the bookmarklet from the homepage. Includes a Safari-safe direct-click `⬇ Download CSV` button in the corner HUD.
+- **⬇ Standalone Desktop Executables**: Download prebuilt single-file binaries for **Windows (`.exe`), macOS (`arm64`), and Linux (`x64`)** from **[GitHub Releases](https://github.com/GouQi12138/CoAttend/releases/latest)** *(on macOS, run `chmod +x coattend-macos-arm64 && xattr -d com.apple.quarantine coattend-macos-arm64` once before first run)*.
 
 ---
 

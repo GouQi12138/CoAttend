@@ -302,8 +302,9 @@ def write_linkedin_connections_csv(
 
 
 def find_system_browser(preferred: str = "auto") -> str:
-    """Locate a local Chromium-based browser (Edge / Chrome / Brave / Chromium)."""
-    if preferred not in ("auto", "edge", "chrome"):
+    """Locate a local Chromium-based browser (Chrome / Edge / Brave / Arc / Chromium)."""
+    pref = preferred.strip().lower()
+    if pref not in ("auto", "edge", "chrome", "brave", "arc", "chromium"):
         if Path(preferred).exists():
             return preferred
         found = shutil.which(preferred)
@@ -316,43 +317,71 @@ def find_system_browser(preferred: str = "auto") -> str:
         pf = os.environ.get("ProgramFiles", r"C:\Program Files")
         pf86 = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
         local = os.environ.get("LocalAppData", "")
-        edge_paths = [
-            os.path.join(pf86, r"Microsoft\Edge\Application\msedge.exe"),
-            os.path.join(pf, r"Microsoft\Edge\Application\msedge.exe"),
-        ]
-        chrome_paths = [
-            os.path.join(pf, r"Google\Chrome\Application\chrome.exe"),
-            os.path.join(pf86, r"Google\Chrome\Application\chrome.exe"),
-            os.path.join(local, r"Google\Chrome\Application\chrome.exe"),
-        ]
-        candidates = (
-            chrome_paths + edge_paths
-            if preferred == "chrome"
-            else (edge_paths + chrome_paths)
-        )
+        by_name: dict[str, list[str]] = {
+            "edge": [
+                os.path.join(pf86, r"Microsoft\Edge\Application\msedge.exe"),
+                os.path.join(pf, r"Microsoft\Edge\Application\msedge.exe"),
+            ],
+            "chrome": [
+                os.path.join(pf, r"Google\Chrome\Application\chrome.exe"),
+                os.path.join(pf86, r"Google\Chrome\Application\chrome.exe"),
+                os.path.join(local, r"Google\Chrome\Application\chrome.exe"),
+            ],
+            "brave": [
+                os.path.join(pf, r"BraveSoftware\Brave-Browser\Application\brave.exe"),
+                os.path.join(local, r"BraveSoftware\Brave-Browser\Application\brave.exe"),
+            ],
+            "chromium": [
+                os.path.join(local, r"Chromium\Application\chrome.exe"),
+            ],
+        }
+        order = ["edge", "chrome", "brave", "chromium"]
+        if pref in by_name:
+            order = [pref] + [k for k in order if k != pref]
+        for key in order:
+            candidates.extend(by_name.get(key, []))
     elif sys.platform == "darwin":
-        chrome_paths = ["/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
-        edge_paths = ["/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"]
-        candidates = (
-            edge_paths + chrome_paths
-            if preferred == "edge"
-            else (chrome_paths + edge_paths)
-        )
+        home_apps = os.path.expanduser("~/Applications")
+        app_specs: dict[str, str] = {
+            "chrome": "Google Chrome.app/Contents/MacOS/Google Chrome",
+            "edge": "Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+            "brave": "Brave Browser.app/Contents/MacOS/Brave Browser",
+            "arc": "Arc.app/Contents/MacOS/Arc",
+            "chromium": "Chromium.app/Contents/MacOS/Chromium",
+            "vivaldi": "Vivaldi.app/Contents/MacOS/Vivaldi",
+        }
+        order = ["chrome", "edge", "brave", "arc", "chromium", "vivaldi"]
+        if pref in app_specs:
+            order = [pref] + [k for k in order if k != pref]
+        for key in order:
+            rel = app_specs[key]
+            candidates.append(f"/Applications/{rel}")
+            candidates.append(os.path.join(home_apps, rel))
+        for hb in ("/opt/homebrew/bin/chromium", "/usr/local/bin/chromium"):
+            candidates.append(hb)
     else:
-        chrome_bins = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser"]
-        edge_bins = ["microsoft-edge", "microsoft-edge-stable"]
-        bins = edge_bins + chrome_bins if preferred == "edge" else chrome_bins + edge_bins
-        for b in bins:
-            w = shutil.which(b)
-            if w:
-                candidates.append(w)
+        linux_bins: dict[str, list[str]] = {
+            "chrome": ["google-chrome", "google-chrome-stable"],
+            "chromium": ["chromium", "chromium-browser"],
+            "edge": ["microsoft-edge", "microsoft-edge-stable"],
+            "brave": ["brave-browser", "brave-browser-stable"],
+        }
+        order = ["chrome", "chromium", "edge", "brave"]
+        if pref in linux_bins:
+            order = [pref] + [k for k in order if k != pref]
+        for key in order:
+            for b in linux_bins.get(key, []):
+                w = shutil.which(b)
+                if w:
+                    candidates.append(w)
 
     for c in candidates:
         if c and Path(c).exists():
             return c
 
     raise FileNotFoundError(
-        "Could not find Chrome or Microsoft Edge. Pass --browser <path-to-chrome-or-edge>."
+        "Could not find Chrome, Edge, Brave, Arc, or Chromium. "
+        "Pass --browser <path-to-browser-executable>."
     )
 
 

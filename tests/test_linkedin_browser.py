@@ -5,6 +5,7 @@ from neurips_network_matcher.matcher import match_contacts
 from neurips_network_matcher.models import Contact
 from neurips_network_matcher.sources.linkedin_browser import (
     LinkedInConnection,
+    find_system_browser,
     is_connections_api_url,
     merge_connections,
     parse_voyager_connections_payload,
@@ -131,3 +132,26 @@ def test_merge_and_roundtrip_csv_and_headline_affiliation_matching(tmp_path: Pat
     assert matches[0].affiliation_matched is True
     assert matches[0].author_match is not None
     assert matches[0].author_match.institutions == ["Stanford University"]
+
+
+def test_find_system_browser_macos_discovers_arc_and_user_applications(monkeypatch, tmp_path):
+    fake_home = tmp_path / "home"
+    arc_bin = fake_home / "Applications" / "Arc.app" / "Contents" / "MacOS" / "Arc"
+    arc_bin.parent.mkdir(parents=True)
+    arc_bin.write_text("", encoding="utf-8")
+
+    monkeypatch.setattr("neurips_network_matcher.sources.linkedin_browser.sys.platform", "darwin")
+    monkeypatch.setattr(
+        "neurips_network_matcher.sources.linkedin_browser.os.path.expanduser",
+        lambda p: str(fake_home / p[2:]) if p.startswith("~/") else p,
+    )
+    orig_exists = Path.exists
+
+    def fake_exists(self: Path) -> bool:
+        if str(self).startswith("/Applications") or str(self).startswith("/opt/homebrew"):
+            return False
+        return orig_exists(self)
+
+    monkeypatch.setattr(Path, "exists", fake_exists)
+    found = find_system_browser("auto")
+    assert Path(found) == arc_bin

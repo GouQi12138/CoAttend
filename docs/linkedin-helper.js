@@ -2,11 +2,14 @@
  * CoAttend — Local LinkedIn Connections Exporter (Browser Console / Bookmarklet)
  * https://github.com/GouQi12138/CoAttend
  *
- * Runs 100% locally in your own already-logged-in LinkedIn Connections tab:
+ * Cross-platform: works on macOS (Safari, Chrome, Edge, Arc, Brave, Firefox),
+ * Windows, and Linux inside your own already-logged-in LinkedIn Connections tab:
  *   https://www.linkedin.com/mynetwork/invite-connect/connections/
  *
- * - Never sends your data anywhere; downloads Connections.csv directly to your computer.
+ * - Runs 100% locally in your browser; never sends your data anywhere.
  * - Supports LinkedIn's 2026 SDUI (main#workspace + lazy-column + "Load more") and classic UI.
+ * - Safari-safe: shows direct-click "Download CSV" and "Copy CSV" buttons in the HUD in case
+ *   Safari blocks automatic downloads triggered after async scrolling.
  */
 (() => {
   if (window.__COATTEND_EXPORTER_RUNNING__) {
@@ -18,7 +21,7 @@
     return;
   }
   if (!/\/mynetwork\/invite-connect\/connections/i.test(location.pathname)) {
-    if (confirm("Navigate to LinkedIn Connections page first? Click OK, then run the bookmarklet again once loaded.")) {
+    if (confirm("Navigate to LinkedIn Connections page first? Click OK, then run the script again once loaded.")) {
       location.href = "https://www.linkedin.com/mynetwork/invite-connect/connections/";
     }
     return;
@@ -26,8 +29,12 @@
 
   window.__COATTEND_EXPORTER_RUNNING__ = true;
   let stopRequested = false;
+  const isZh = /^zh/i.test(navigator.language || "");
 
-  /* Floating status HUD (100% local, lets user stop & save anytime) */
+  const oldHud = document.getElementById("coattend-export-hud");
+  if (oldHud) oldHud.remove();
+
+  /* Floating status HUD (100% local, lets user stop, download, or copy anytime) */
   const hud = document.createElement("div");
   hud.id = "coattend-export-hud";
   Object.assign(hud.style, {
@@ -40,31 +47,40 @@
     border: "1px solid #38bdf8",
     borderRadius: "12px",
     padding: "12px 16px",
-    fontFamily: "system-ui,-apple-system,Segoe UI,sans-serif",
+    fontFamily: "system-ui,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif",
     fontSize: "13px",
     boxShadow: "0 12px 32px rgba(0,0,0,0.45)",
     display: "flex",
+    flexWrap: "wrap",
     alignItems: "center",
-    gap: "12px",
+    gap: "10px",
+    maxWidth: "92vw",
   });
+
+  function makeBtn(label, bg, fg) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    Object.assign(b.style, {
+      background: bg,
+      color: fg,
+      border: "none",
+      borderRadius: "6px",
+      padding: "5px 10px",
+      fontWeight: "700",
+      cursor: "pointer",
+      fontSize: "12px",
+    });
+    return b;
+  }
+
   const hudText = document.createElement("span");
-  hudText.textContent = "CoAttend: Scanning connections...";
-  const stopBtn = document.createElement("button");
-  stopBtn.textContent = "Stop & Save CSV";
-  Object.assign(stopBtn.style, {
-    background: "#38bdf8",
-    color: "#090d16",
-    border: "none",
-    borderRadius: "6px",
-    padding: "5px 10px",
-    fontWeight: "700",
-    cursor: "pointer",
-    fontSize: "12px",
-  });
+  hudText.textContent = isZh ? "CoAttend：正在扫描好友..." : "CoAttend: Scanning connections...";
+  const stopBtn = makeBtn(isZh ? "停止并导出 CSV" : "Stop & Save CSV", "#38bdf8", "#090d16");
   stopBtn.addEventListener("click", () => {
     stopRequested = true;
     stopBtn.disabled = true;
-    stopBtn.textContent = "Saving...";
+    stopBtn.textContent = isZh ? "正在保存..." : "Saving...";
   });
   hud.append(hudText, stopBtn);
   document.body.appendChild(hud);
@@ -199,11 +215,11 @@
   }
 
   function csvCell(v) {
-    const s = String(v ?? "");
+    const s = String(v == null ? "" : v);
     return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
 
-  function downloadCsv(items) {
+  function buildCsv(items) {
     const header = ["First Name", "Last Name", "URL", "Email Address", "Company", "Position", "Connected On"];
     const rows = [header.join(",")];
     const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name));
@@ -221,7 +237,11 @@
         c.connectedOn || "",
       ].map(csvCell).join(","));
     }
-    const blob = new Blob(["\ufeff" + rows.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    return "\ufeff" + rows.join("\r\n");
+  }
+
+  function triggerCsvDownload(csvText) {
+    const blob = new Blob([csvText], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -229,7 +249,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
   }
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -245,8 +265,8 @@
         const { main, expected, scrollH, moreBtn } = extractBatch(store);
         const curCount = store.size;
         hudText.textContent = expected
-          ? `CoAttend: Collected ${curCount} / ${expected} connections...`
-          : `CoAttend: Collected ${curCount} connections...`;
+          ? (isZh ? `CoAttend：已收集 ${curCount} / ${expected} 位好友...` : `CoAttend: Collected ${curCount} / ${expected}...`)
+          : (isZh ? `CoAttend：已收集 ${curCount} 位好友...` : `CoAttend: Collected ${curCount}...`);
 
         if (expected && curCount >= expected) break;
         if (curCount === lastCount && scrollH === lastH) {
@@ -263,7 +283,11 @@
         window.scrollTo(0, document.documentElement.scrollHeight || document.body.scrollHeight);
 
         if (moreBtn) {
-          moreBtn.scrollIntoView({ behavior: "instant", block: "center" });
+          try {
+            moreBtn.scrollIntoView({ behavior: "auto", block: "center" });
+          } catch (_) {
+            moreBtn.scrollIntoView();
+          }
           moreBtn.click();
           await sleep(1400 + Math.random() * 500);
           const deadline = Date.now() + 9000;
@@ -278,16 +302,39 @@
 
       extractBatch(store);
       const list = Array.from(store.values());
-      downloadCsv(list);
-      hudText.textContent = `CoAttend: Saved ${list.length} connections to Connections.csv!`;
-      stopBtn.textContent = "Close";
-      stopBtn.disabled = false;
-      stopBtn.onclick = () => hud.remove();
+      const csvText = buildCsv(list);
+
+      /* Attempt auto-download (works on Chrome/Edge/Arc/Firefox); Safari users can click Download button below */
+      try { triggerCsvDownload(csvText); } catch (_) { /* handled by manual button */ }
+
+      stopBtn.remove();
+      hudText.textContent = isZh
+        ? `CoAttend：已收集 ${list.length} 位好友（若 Safari 未自动保存，请点右侧下载）`
+        : `CoAttend: Collected ${list.length} connections (Safari: click Download)`;
+
+      const dlBtn = makeBtn(isZh ? "⬇ 下载 Connections.csv" : "⬇ Download CSV", "#4ade80", "#090d16");
+      dlBtn.addEventListener("click", () => triggerCsvDownload(csvText));
+
+      const copyBtn = makeBtn(isZh ? "📋 复制 CSV" : "📋 Copy CSV", "#334155", "#f1f5f9");
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(csvText);
+          copyBtn.textContent = isZh ? "已复制 ✓" : "Copied ✓";
+          setTimeout(() => { copyBtn.textContent = isZh ? "📋 复制 CSV" : "📋 Copy CSV"; }, 1500);
+        } catch (_) {
+          copyBtn.textContent = isZh ? "请点左侧下载" : "Use Download";
+        }
+      });
+
+      const closeBtn = makeBtn("×", "#1e293b", "#94a3b8");
+      closeBtn.addEventListener("click", () => hud.remove());
+      hud.append(dlBtn, copyBtn, closeBtn);
     } catch (err) {
-      hudText.textContent = `CoAttend error: ${err?.message || err}`;
-      stopBtn.textContent = "Close";
-      stopBtn.disabled = false;
-      stopBtn.onclick = () => hud.remove();
+      stopBtn.remove();
+      hudText.textContent = `CoAttend error: ${(err && err.message) || err}`;
+      const closeBtn = makeBtn("Close", "#334155", "#f1f5f9");
+      closeBtn.addEventListener("click", () => hud.remove());
+      hud.append(closeBtn);
     } finally {
       window.__COATTEND_EXPORTER_RUNNING__ = false;
     }
