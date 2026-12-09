@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import html
 import json
 import os
 import time
@@ -222,12 +223,14 @@ class NeuripsPapersIndex:
 
             for auth in raw_authors:
                 if isinstance(auth, dict):
-                    full_name = str(auth.get("fullname") or auth.get("name") or "").strip()
-                    institution = str(auth.get("institution") or "").strip()
+                    full_name = html.unescape(
+                        str(auth.get("fullname") or auth.get("name") or "")
+                    ).strip()
+                    institution = html.unescape(str(auth.get("institution") or "")).strip()
                     aid = auth.get("id")
                     aid_str = str(aid) if aid is not None else ""
                 else:
-                    full_name = str(auth).strip()
+                    full_name = html.unescape(str(auth)).strip()
                     institution = ""
                     aid_str = ""
 

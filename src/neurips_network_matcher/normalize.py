@@ -308,7 +308,9 @@ def split_affiliations(raw: str) -> list[str]:
     """Return normalized affiliation candidates (both whole string and split segments)."""
     if not raw or not str(raw).strip():
         return []
-    text = str(raw).strip()
+    import html as _html
+
+    text = _html.unescape(str(raw)).strip()
     candidates: list[str] = []
 
     whole = _clean_org_piece(text)
@@ -321,7 +323,7 @@ def split_affiliations(raw: str) -> list[str]:
         if cleaned and cleaned not in candidates:
             candidates.append(cleaned)
 
-    # Split multi-affiliation lists ("Inria, Ecole Normale Superieure" or "Google / Stanford")
+    # Split multi-affiliation lists ("Inria, Ecole Normale Superieure", "UC Berkeley & Amazon")
     # Preserve "University of California, Berkeley" before comma-splitting
     uc_campuses = (
         r"berkeley|los angeles|san diego|santa barbara|irvine|davis|san francisco|santa cruz"
@@ -332,7 +334,7 @@ def split_affiliations(raw: str) -> list[str]:
         text,
         flags=re.IGNORECASE,
     )
-    for part in re.split(r"[;,/|]+", protected):
+    for part in re.split(r"[;,/|&]+", protected):
         cleaned = _clean_org_piece(part)
         if cleaned and cleaned not in candidates:
             candidates.append(cleaned)

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import html
 import json
 from collections import Counter
 from datetime import datetime, timezone
@@ -47,11 +48,11 @@ def build_compact_index(raw: dict[str, Any] | list[Any], *, year: int = 2026) ->
         for a in item.get("authors") or []:
             if not isinstance(a, dict):
                 continue
-            fullname = str(a.get("fullname") or a.get("name") or "").strip()
+            fullname = html.unescape(str(a.get("fullname") or a.get("name") or "")).strip()
             if not fullname:
                 continue
             aid = a.get("id")
-            inst = str(a.get("institution") or "").strip()
+            inst = html.unescape(str(a.get("institution") or "")).strip()
             if aid is not None:
                 author_ids.add(str(aid))
             else:
@@ -61,7 +62,7 @@ def build_compact_index(raw: dict[str, Any] | list[Any], *, year: int = 2026) ->
         papers.append(
             [
                 item.get("id") or "",
-                str(item.get("name") or item.get("title") or "").strip(),
+                html.unescape(str(item.get("name") or item.get("title") or "")).strip(),
                 str(item.get("eventtype") or item.get("event_type") or ""),
                 session,
                 loc_code,

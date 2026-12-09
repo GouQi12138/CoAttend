@@ -43,6 +43,8 @@ def test_compare_affiliations_aliases_parent_brands_and_generic_guard():
     assert compare_affiliations("Google", "Google DeepMind")[1] is True
     assert compare_affiliations("Meta", "Meta (FAIR)")[1] is True
     assert compare_affiliations("UC Berkeley", "University of California, Berkeley")[1] is True
+    assert compare_affiliations("UC Berkeley", "UC Berkeley &amp; Amazon")[1] is True
+    assert compare_affiliations("MIT", "MIT &amp; University of Haifa")[1] is True
     assert compare_affiliations("Inria", "Inria, Ecole Normale Superieure")[1] is True
 
     # Generic tokens like "University" or "Research" must NEVER cause false positives

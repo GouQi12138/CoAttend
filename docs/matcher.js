@@ -238,15 +238,24 @@
     return score >= 85 ? [score, "fuzzy"] : [0, "none"];
   }
 
+  function unescapeEntities(str) {
+    return String(str || "")
+      .replace(/&amp;/gi, "&")
+      .replace(/&#39;|&apos;/gi, "'")
+      .replace(/&quot;/gi, '"')
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">");
+  }
+
   function cleanOrgPiece(raw) {
-    let s = stripAccents(raw).toLowerCase().trim().replace(PARENS_RE, " ");
+    let s = stripAccents(unescapeEntities(raw)).toLowerCase().trim().replace(PARENS_RE, " ");
     s = s.replace(/[^\p{L}\p{N}\s\-&]/gu, " ").replace(LEGAL_SUFFIX_RE, " ").replace(/\s+/g, " ").trim();
     return ORG_ALIASES[s] || s;
   }
 
   function splitAffiliations(raw) {
     if (!raw || !String(raw).trim()) return [];
-    const text = String(raw).trim();
+    const text = unescapeEntities(raw).trim();
     const out = [];
     const pushUnique = v => { if (v && !out.includes(v)) out.push(v); };
     pushUnique(cleanOrgPiece(text));
@@ -255,7 +264,7 @@
       /(university of california)\s*,\s*(berkeley|los angeles|san diego|santa barbara|irvine|davis|san francisco|santa cruz)/gi,
       "$1 $2"
     );
-    for (const part of protectedText.split(/[;,/|]+/)) pushUnique(cleanOrgPiece(part));
+    for (const part of protectedText.split(/[;,/|&]+/)) pushUnique(cleanOrgPiece(part));
     return out;
   }
 

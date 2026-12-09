@@ -670,6 +670,8 @@ let loadedContactsName = "";
 let loadedBundle = null;
 let cachedPapersIndex = null;
 let lastMatches = [];
+let lastScannedCount = 0;
+let lastSourcesUsed = [];
 let helperSourceCode = "";
 
 function escHtml(s) {
@@ -707,6 +709,8 @@ function filterDemo() {
 
 function renderLiveMatches(matches, scannedCount, sourcesUsed) {
   lastMatches = matches;
+  lastScannedCount = scannedCount;
+  lastSourcesUsed = sourcesUsed;
   const high = matches.filter(m => m.confidence === "high").length;
   const med = matches.filter(m => m.confidence === "medium").length;
   const low = matches.filter(m => m.confidence === "low").length;
@@ -911,6 +915,8 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   loadedContactsName = "";
   loadedBundle = null;
   lastMatches = [];
+  lastScannedCount = 0;
+  lastSourcesUsed = [];
   pasteBox.value = "";
   contactsFileInput.value = "";
   bundleFileInput.value = "";
@@ -961,7 +967,7 @@ exportJsonBtn.addEventListener("click", () => {
     if (!resp.ok) return;
     helperSourceCode = await resp.text();
     const compact = helperSourceCode
-      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\*[\s\S]*?\*\//gm, "")
       .replace(/\s+/g, " ")
       .trim();
     document.getElementById("bookmarkletLink").setAttribute("href", "javascript:" + encodeURIComponent(compact));
@@ -991,6 +997,11 @@ function applyLang(nextLang) {
     const key = el.getAttribute('data-i18n');
     if (d[key]) el.textContent = d[key];
   });
+  if (lastScannedCount > 0) {
+    repMeta.textContent = lang === "zh"
+      ? `已扫描联系人：${lastScannedCount} · 数据源：${lastSourcesUsed.join("、")}`
+      : `Contacts scanned: ${lastScannedCount} · Sources: ${lastSourcesUsed.join(", ")}`;
+  }
   qEl.placeholder = d.placeholder;
   docLink.href = d.doc_href;
   filterDemo();
