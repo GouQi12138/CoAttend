@@ -39,6 +39,7 @@ jobs:
       - run: python -m pip install --upgrade pip pyinstaller
       - run: python -m pip install -e .
       - name: Build single-file executable
+        shell: bash
         run: |
           pyinstaller --onefile --clean --name coattend \
             --collect-submodules rich._unicode_data \
@@ -67,7 +68,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.tag != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -82,8 +83,12 @@ jobs:
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG_NAME: ${{ github.ref_name }}
+          TAG_NAME: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          gh release create "$TAG_NAME" artifacts/* \
-            --title "CoAttend $TAG_NAME" \
-            --generate-notes
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" artifacts/* --clobber
+          else
+            gh release create "$TAG_NAME" artifacts/* \
+              --title "CoAttend $TAG_NAME" \
+              --generate-notes
+          fi
