@@ -5,15 +5,15 @@
       "year": 2026,
       "label": "NeurIPS 2026",
       "file": "data/neurips-2026.min.json",
-      "paper_count": 9274,
-      "author_count": 37197,
+      "paper_count": 9273,
+      "author_count": 37196,
       "locations": {
-        "Sydney": 6074,
+        "Sydney": 6073,
         "Atlanta": 1803,
         "Paris": 1299,
         "Virtual": 98
       },
-      "generated_at": "2026-12-18T09:53:53Z"
+      "generated_at": "2026-12-19T09:29:01Z"
     }
   ]
 }
